@@ -243,6 +243,8 @@ jobs:
 
           cp live.js champ-android/www/live.js
 
+          cp themes.js champ-android/www/themes.js
+
           cp icon-512.png champ-android/www/icon-512.png
 
           if [ -f "icon-192.png" ]; then
@@ -634,10 +636,11 @@ jobs:
             "server": {
               "androidScheme": "https"
             },
-            "android": {
+               "android": {
               "allowMixedContent": false,
               "backgroundColor": "#0E1621",
-              "webContentsDebuggingEnabled": false
+              "webContentsDebuggingEnabled": false,
+              "adjustMarginsForEdgeToEdge": "force"
             }
           }
           JSON
