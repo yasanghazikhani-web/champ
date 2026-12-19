@@ -3,14 +3,12 @@
 <head>
 
 <meta charset="UTF-8">
-
 <meta name="viewport"
 content="width=device-width,initial-scale=1,viewport-fit=cover">
-
-<meta name="theme-color" content="#0c1220">
+<meta name="theme-color" content="#101c2b">
 <meta name="referrer" content="no-referrer">
 
-<title>Cham Messenger</title>
+<title>Champ Messenger</title>
 
 <style>
 
@@ -20,14 +18,32 @@ content="width=device-width,initial-scale=1,viewport-fit=cover">
 }
 
 :root{
- --bg:#0c1220;
- --panel:#172235;
- --primary:#398bff;
- --purple:#7857ff;
- --text:#ffffff;
- --muted:#98a9c0;
- --border:#283650;
- --green:#2cdda0;
+ --bg:#0e1621;
+ --panel:#17212b;
+ --card:#212f3d;
+ --border:#253443;
+ --text:#f5f8ff;
+ --muted:#8da2b7;
+ --blue:#42a5f5;
+ --green:#36d7a0;
+ --mine:#28567a;
+ --other:#182533;
+ --chat:#0b1521;
+ --red:#ff7487;
+}
+
+body.light{
+ --bg:#f1f5fa;
+ --panel:#ffffff;
+ --card:#eaf1f8;
+ --border:#dae5ef;
+ --text:#182a3c;
+ --muted:#687d94;
+ --blue:#1685e5;
+ --mine:#d7edff;
+ --other:#ffffff;
+ --chat:#e5edf5;
+ --red:#d93b54;
 }
 
 body{
@@ -37,164 +53,131 @@ body{
  font-family:Tahoma,Arial,sans-serif;
 }
 
-[hidden]{
- display:none!important;
-}
+[hidden]{display:none!important}
 
-button,input{
+button,input,textarea{
  font:inherit;
 }
 
 button{
- border:0;
- color:white;
  cursor:pointer;
- transition:transform .15s,opacity .15s;
+ border:0;
+ background:transparent;
+ color:var(--text);
+ transition:transform .15s;
 }
 
 button:active{
- transform:scale(.97);
+ transform:scale(.96);
 }
 
 button:disabled{
  opacity:.5;
- cursor:wait;
 }
 
-input{
+input,textarea{
  width:100%;
- padding:17px;
- background:var(--panel);
+ background:var(--card);
+ color:var(--text);
  border:1px solid var(--border);
- border-radius:17px;
- color:white;
- font-size:16px;
+ border-radius:16px;
+ padding:16px;
  outline:none;
- margin-bottom:12px;
+ font-size:16px;
 }
 
-input:focus{
- border-color:#398bff;
- box-shadow:0 0 0 3px #398bff20;
+input::placeholder,
+textarea::placeholder{
+ color:var(--muted);
 }
 
-input::placeholder{
- color:#8291a9;
+input:focus,textarea:focus{
+ border-color:var(--blue);
 }
 
 .center{
  min-height:100dvh;
- max-width:460px;
  margin:auto;
+ max-width:450px;
  display:flex;
  flex-direction:column;
  justify-content:center;
- padding:28px;
  text-align:center;
+ padding:27px;
+ gap:13px;
 }
 
 .logo{
- width:105px;
- height:105px;
+ width:110px;
+ height:110px;
  margin:0 auto;
+ border-radius:34px;
+ background:linear-gradient(
+ 135deg,#36d7ea,#2688ff,#4449ed
+ );
  display:grid;
  place-items:center;
- border-radius:32px;
- background:linear-gradient(
- 135deg,#00d4c8,#398bff,#7857ff
- );
- font-size:67px;
- font-weight:bold;
- box-shadow:0 12px 60px #398bff40;
+ box-shadow:0 15px 55px #2688ff40;
+}
+
+.logo svg{
+ width:90px;
+ height:90px;
 }
 
 h1{
- margin:17px 0 5px;
- font-size:42px;
+ font-size:43px;
+ margin:5px;
+ letter-spacing:-1px;
 }
 
 .subtitle{
  color:var(--muted);
- margin-bottom:25px;
- font-size:15px;
-}
-
-.tabs{
- display:flex;
- padding:5px;
- background:var(--panel);
- border-radius:16px;
- margin-bottom:20px;
- gap:5px;
-}
-
-.tab{
- flex:1;
- padding:12px;
- background:transparent;
- color:var(--muted);
- border-radius:12px;
-}
-
-.tab.active{
- background:#398bff;
- color:white;
+ margin-bottom:15px;
 }
 
 .primary{
  background:linear-gradient(
- 110deg,#398bff,#7857ff
+ 120deg,#36b5f2,#2277ef
  );
- width:100%;
- padding:17px;
+ color:white;
+ padding:16px;
  border-radius:17px;
- font-size:17px;
  font-weight:bold;
+ width:100%;
 }
 
 .secondary{
- background:transparent;
- color:#6eafff;
- padding:15px;
-}
-
-.status{
- margin:16px 0;
- color:#93a4bd;
- font-size:12px;
- line-height:2;
- overflow-wrap:anywhere;
-}
-
-.error{
- background:#ff53641a;
- border:1px solid #ff536444;
- color:#ff9ba5;
+ color:var(--blue);
  padding:12px;
- border-radius:14px;
- margin:10px 0;
- line-height:2;
- font-size:13px;
- overflow-wrap:anywhere;
 }
 
-.success{
- background:#24db9815;
- border:1px solid #24db9844;
- color:#67eac0;
+.tabs{
+ display:flex;
+ background:var(--card);
+ padding:5px;
+ border-radius:17px;
+ gap:5px;
+}
+
+.tabs button{
+ flex:1;
  padding:12px;
- border-radius:14px;
- margin:10px 0;
- line-height:2;
- font-size:13px;
+ border-radius:13px;
+}
+
+.tabs .active{
+ background:#258af3;
+ color:white;
 }
 
 .screen{
- height:100dvh;
  max-width:850px;
+ height:100dvh;
  margin:auto;
  display:flex;
  flex-direction:column;
+ position:relative;
  background:var(--bg);
 }
 
@@ -202,10 +185,10 @@ header{
  background:var(--panel);
  display:flex;
  align-items:center;
- justify-content:space-between;
- padding:16px;
- gap:10px;
- border-bottom:1px solid #273349;
+ gap:12px;
+ padding:12px 15px;
+ min-height:67px;
+ border-bottom:1px solid var(--border);
 }
 
 header strong{
@@ -214,187 +197,529 @@ header strong{
 
 header small{
  display:block;
- color:#66d9d2;
- margin-top:6px;
- overflow-wrap:anywhere;
+ color:var(--muted);
+ margin-top:5px;
+ font-size:12px;
+}
+
+.grow{
+ flex:1;
+ min-width:0;
 }
 
 .icon{
- background:#273650;
- padding:12px;
- border-radius:13px;
- font-size:14px;
-}
-
-.search{
- padding:14px;
-}
-
-.search input{
- margin:0;
-}
-
-#contacts{
- overflow-y:auto;
- flex:1;
-}
-
-.contact{
- background:transparent;
- padding:15px;
- width:100%;
- text-align:right;
- display:flex;
- align-items:center;
- gap:14px;
- border-bottom:1px solid #1b283e;
-}
-
-.contact:active{
- background:#1d2c45;
-}
-
-.avatar{
- width:54px;
- height:54px;
- flex-shrink:0;
+ width:42px;
+ height:42px;
+ background:var(--card);
  border-radius:50%;
  display:grid;
  place-items:center;
- background:linear-gradient(
- 135deg,#398bff,#7857ff
- );
- font-size:23px;
- font-weight:bold;
-}
-
-.contact strong{
- display:block;
- margin-bottom:8px;
- overflow-wrap:anywhere;
-}
-
-.contact small{
- color:var(--muted);
-}
-
-#messages{
- flex:1;
- min-height:0;
- display:flex;
- flex-direction:column;
- padding:14px;
- gap:9px;
- overflow-y:auto;
- background:#0e1625;
-}
-
-.bubble{
- max-width:83%;
- padding:11px 15px;
- background:#22314a;
- border-radius:20px 20px 20px 5px;
- align-self:flex-end;
- overflow-wrap:anywhere;
- white-space:pre-wrap;
- line-height:1.9;
- font-size:15px;
-}
-
-.mine{
- align-self:flex-start;
- background:linear-gradient(
- 130deg,#2479ce,#5c50d0
- );
- border-radius:20px 20px 5px 20px;
-}
-
-.time{
- font-size:10px;
- color:#d4dff1;
- margin-top:5px;
- text-align:left;
-}
-
-footer{
- background:var(--panel);
- display:flex;
- gap:10px;
- padding:12px;
- padding-bottom:max(12px,env(safe-area-inset-bottom));
-}
-
-footer input{
- margin:0;
- background:#0c1422;
-}
-
-.send{
- border-radius:16px;
- padding:14px 19px;
- background:linear-gradient(
- 120deg,#398bff,#7857ff
- );
+ font-size:22px;
  flex-shrink:0;
 }
 
 .notice{
  color:var(--muted);
- font-size:12px;
- line-height:2;
  text-align:center;
- padding:10px;
+ font-size:11px;
+ line-height:2;
+ padding:9px;
 }
 
-#globalError{
- position:fixed;
- z-index:100;
- top:12px;
- left:50%;
- transform:translateX(-50%);
- width:90%;
- max-width:460px;
- padding:15px;
- background:#8f263d;
- border:1px solid #fa7285;
- border-radius:15px;
- text-align:center;
+#connection{
+ color:var(--muted);
  line-height:1.8;
  font-size:13px;
+}
+
+.error{
+ color:var(--red);
+ font-size:13px;
+ line-height:1.9;
  overflow-wrap:anywhere;
 }
 
-.actions{
+.homeTabs{
  display:flex;
- gap:8px;
+ background:var(--panel);
+ border-bottom:1px solid var(--border);
+}
+
+.homeTabs button{
+ flex:1;
+ padding:15px 7px;
+ color:var(--muted);
+ border-bottom:3px solid transparent;
+ font-size:14px;
+}
+
+.homeTabs .active{
+ color:var(--blue);
+ border-bottom-color:var(--blue);
+ font-weight:bold;
+}
+
+#searchBox{
+ padding:12px;
+}
+
+#search{
+ border-radius:25px;
+ padding:13px 17px;
+}
+
+#contacts{
+ flex:1;
+ overflow-y:auto;
+ padding-bottom:90px;
+}
+
+.contact{
+ width:100%;
+ display:flex;
+ text-align:right;
+ align-items:center;
+ gap:13px;
+ padding:14px;
+ border-bottom:1px solid var(--border);
+}
+
+.contact:active{
+ background:var(--card);
+}
+
+.avatar{
+ height:55px;
+ width:55px;
+ border-radius:50%;
+ background:linear-gradient(
+ 135deg,#30c7ef,#3364e8
+ );
+ color:white;
+ display:grid;
+ place-items:center;
+ font-size:23px;
+ font-weight:bold;
+ flex-shrink:0;
+}
+
+.avatar.owner{
+ background:linear-gradient(
+ 135deg,#ffd76a,#ff8b32
+ );
+}
+
+.avatar.small{
+ width:44px;
+ height:44px;
+ font-size:19px;
+}
+
+.row{
+ display:flex;
+ align-items:center;
+ gap:6px;
+}
+
+.preview{
+ margin-top:8px;
+ color:var(--muted);
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+ font-size:13px;
+}
+
+.contact strong{
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+}
+
+.date{
+ font-size:11px;
+ color:var(--muted);
+}
+
+.verified{
+ display:inline-grid;
+ place-items:center;
+ width:17px;
+ height:17px;
+ background:#289aff;
+ color:white;
+ font-size:11px;
+ border-radius:50%;
+ margin-right:5px;
+ vertical-align:middle;
+}
+
+.founder{
+ color:#ffc454;
+ font-size:13px;
+}
+
+.fab{
+ position:absolute;
+ bottom:23px;
+ left:22px;
+ width:59px;
+ height:59px;
+ background:linear-gradient(
+ 135deg,#32baf7,#2478ef
+ );
+ color:white;
+ border-radius:50%;
+ font-size:28px;
+ box-shadow:0 8px 25px #237df150;
+}
+
+#messages{
+ flex:1;
+ min-height:0;
+ overflow-y:auto;
+ display:flex;
+ flex-direction:column;
+ padding:14px;
+ gap:7px;
+ background-color:var(--chat);
+ background-image:radial-gradient(
+ #6994bf18 1px,transparent 1px
+ );
+ background-size:22px 22px;
+}
+
+.bubble{
+ max-width:84%;
+ min-width:75px;
+ background:var(--other);
+ padding:10px 14px;
+ align-self:flex-end;
+ border-radius:19px 19px 19px 5px;
+ line-height:1.85;
+ overflow-wrap:anywhere;
+ font-size:15px;
+ user-select:none;
+ touch-action:pan-y;
+ box-shadow:0 2px 3px #00000012;
+}
+
+.mine{
+ align-self:flex-start;
+ background:var(--mine);
+ border-radius:19px 19px 5px 19px;
+}
+
+.messageText{
+ white-space:pre-wrap;
+}
+
+.time{
+ text-align:left;
+ font-size:10px;
+ color:var(--muted);
+ margin-top:5px;
+}
+
+.mine .time{
+ color:var(--text);
+ opacity:.75;
+}
+
+.day{
+ margin:10px auto;
+ padding:6px 14px;
+ background:var(--panel);
+ border-radius:20px;
+ font-size:11px;
+ color:var(--muted);
+}
+
+.quote{
+ background:#349aff24;
+ border-right:3px solid var(--blue);
+ border-radius:9px;
+ padding:8px;
+ font-size:12px;
+ margin-bottom:8px;
+}
+
+.quote strong{
+ color:var(--blue);
+ display:block;
+}
+
+.quote div{
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ max-width:240px;
+}
+
+.reactions{
+ display:flex;
+ gap:5px;
+ flex-wrap:wrap;
+ margin-top:5px;
+}
+
+.reaction{
+ background:#339aff25;
+ border-radius:16px;
+ padding:4px 8px;
+ font-size:13px;
+}
+
+.reaction.selected{
+ outline:1px solid var(--blue);
+}
+
+#composeContext{
+ background:var(--panel);
+ padding:10px 14px;
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+
+#contextText{
+ flex:1;
+ color:var(--blue);
+ white-space:nowrap;
+ text-overflow:ellipsis;
+ overflow:hidden;
+ font-size:13px;
+}
+
+footer{
+ display:flex;
+ align-items:flex-end;
+ gap:9px;
+ padding:10px;
+ background:var(--panel);
+ padding-bottom:max(
+ 10px,env(safe-area-inset-bottom)
+ );
+}
+
+footer textarea{
+ min-height:48px;
+ max-height:130px;
+ resize:none;
+ border-radius:25px;
+ padding:12px 15px;
+ line-height:1.5;
+}
+
+.send{
+ width:49px;
+ height:49px;
+ border-radius:50%;
+ background:#2688ef;
+ color:white;
+ font-size:22px;
+ flex-shrink:0;
 }
 
 #chatStatus{
- color:#8da7c8;
- font-size:12px;
- padding:7px;
+ background:var(--panel);
+ color:var(--muted);
  text-align:center;
+ font-size:12px;
+}
+
+#chatStatus:not(:empty){
+ padding:8px;
+}
+
+#older{
+ background:var(--panel);
+ color:var(--blue);
+ padding:10px;
+ font-size:12px;
+}
+
+.overlay{
+ position:fixed;
+ inset:0;
+ background:#00000088;
+ z-index:50;
+}
+
+#drawer{
+ position:fixed;
+ right:0;
+ top:0;
+ bottom:0;
+ width:min(85%,340px);
+ background:var(--panel);
+ z-index:51;
+ overflow:auto;
+ box-shadow:-10px 0 50px #00000045;
+ animation:slide .22s;
+}
+
+@keyframes slide{
+ from{transform:translateX(100%)}
+ to{transform:translateX(0)}
+}
+
+.drawerTop{
+ background:linear-gradient(
+ 135deg,#105d99,#2458b7
+ );
+ padding:26px 20px;
+ color:white;
+}
+
+.drawerTop .avatar{
+ width:76px;
+ height:76px;
+ margin-bottom:15px;
+ font-size:30px;
+}
+
+.drawerTop strong{
+ font-size:19px;
+}
+
+.drawerTop small{
+ display:block;
+ margin:8px 0;
+ color:#c6e6ff;
+}
+
+.drawerItem{
+ width:100%;
+ text-align:right;
+ padding:18px 22px;
+ font-size:15px;
+}
+
+.drawerItem:active{
+ background:var(--card);
+}
+
+.divider{
+ background:var(--border);
+ height:1px;
+ margin:7px 0;
+}
+
+.danger{
+ color:var(--red)!important;
+}
+
+dialog{
+ background:var(--panel);
+ color:var(--text);
+ width:min(92%,430px);
+ border:1px solid var(--border);
+ border-radius:24px;
+ padding:18px;
+ max-height:85dvh;
+ overflow:auto;
+}
+
+dialog::backdrop{
+ background:#00000088;
+}
+
+dialog input,dialog textarea{
+ margin-bottom:12px;
+}
+
+.option{
+ display:block;
+ width:100%;
+ text-align:right;
+ padding:15px;
+ border-radius:12px;
+}
+
+.option:active{
+ background:var(--card);
+}
+
+#emojiOptions{
+ display:flex;
+ justify-content:space-around;
+ gap:3px;
+ flex-wrap:wrap;
+ padding:8px 0;
+}
+
+#emojiOptions button{
+ font-size:23px;
+ padding:5px;
+}
+
+#toast{
+ position:fixed;
+ bottom:90px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:100;
+ background:#284665;
+ border-radius:16px;
+ padding:14px 18px;
+ color:white;
+ width:max-content;
+ max-width:92%;
+ text-align:center;
+ overflow-wrap:anywhere;
+ line-height:1.9;
+ font-size:13px;
+ box-shadow:0 8px 25px #00000044;
+}
+
+.empty{
+ padding:45px 20px;
+ text-align:center;
+ color:var(--muted);
+ line-height:2;
+ font-size:14px;
 }
 
 </style>
-
 </head>
 
 <body>
 
 <noscript>
- <div class="error">
- جاوااسکریپت مرورگر غیرفعال است.
- </div>
+جاوااسکریپت مرورگر باید فعال باشد.
 </noscript>
 
-<div id="globalError" hidden></div>
+<div id="toast" hidden></div>
 
-<section id="auth" class="center">
+<section class="center" id="auth">
 
- <div class="logo">C</div>
+ <div class="logo">
 
- <h1>Cham</h1>
+  <svg viewBox="0 0 100 100">
+
+   <path
+    d="M76 32
+    C64 13 35 14 24 34
+    C17 46 19 58 27 67
+    L22 82 L40 76
+    C54 82 69 75 77 64"
+    fill="none"
+    stroke="white"
+    stroke-width="9"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+
+   <path
+    d="M56 29 L39 54 L50 54
+    L45 72 L65 46 L54 46 Z"
+    fill="white"/>
+
+  </svg>
+
+ </div>
+
+ <h1>Champ</h1>
 
  <div class="subtitle">
  نزدیک‌تر از همیشه
@@ -402,178 +727,302 @@ footer input{
 
  <div class="tabs">
 
-  <button id="loginTab" class="tab active">
+  <button id="loginTab" class="active">
    ورود
   </button>
 
-  <button id="registerTab" class="tab">
+  <button id="registerTab">
    ثبت‌نام
   </button>
 
  </div>
 
- <input
-  id="email"
-  type="email"
-  placeholder="آدرس ایمیل"
-  autocomplete="email"
-  dir="ltr">
+ <input id="email"
+ type="email"
+ dir="ltr"
+ placeholder="ایمیل"
+ autocomplete="email">
 
- <input
-  id="password"
-  type="password"
-  placeholder="رمز عبور"
-  autocomplete="current-password">
+ <input id="password"
+ type="password"
+ placeholder="رمز عبور"
+ autocomplete="current-password">
 
- <input
-  id="password2"
-  type="password"
-  placeholder="تکرار رمز عبور"
-  autocomplete="new-password"
-  hidden>
+ <input id="password2"
+ type="password"
+ placeholder="تکرار رمز عبور"
+ autocomplete="new-password"
+ hidden>
 
- <button id="submitAuth" class="primary">
-  ورود به چَم
+ <button class="primary" id="submitAuth">
+ ورود به Champ
  </button>
 
- <button id="togglePassword" class="secondary">
+ <button class="secondary" id="showPassword">
  نمایش رمز عبور
  </button>
 
- <div id="authMessage" hidden></div>
+ <div class="error" id="authMessage"></div>
 
- <div id="connection" class="status">
- در حال راه‌اندازی برنامه...
+ <div id="connection">
+ در حال بررسی ارتباط...
  </div>
 
- <button id="testServer" class="secondary">
+ <button class="secondary" id="testServer">
  بررسی اتصال به سرور
  </button>
 
  <div class="notice">
- Cham Messenger • 0.2.0 Alpha
+ Champ Messenger • 0.3.0
+ <br>
+ Created by Yasi
  </div>
 
 </section>
 
-<section id="profile" class="center" hidden>
+<section class="center" id="profile" hidden>
 
- <div class="logo">C</div>
+ <h1>Champ</h1>
 
- <h2>به چَم خوش آمدی!</h2>
+ <h2>ساخت پروفایل</h2>
 
- <div class="subtitle">
- پروفایل خودت رو بساز
- </div>
+ <input id="displayName"
+ maxlength="50"
+ placeholder="نام نمایشی">
 
- <input
-  id="displayName"
-  maxlength="50"
-  placeholder="نام نمایشی">
-
- <input
-  id="username"
-  maxlength="24"
-  placeholder="Username"
-  dir="ltr">
+ <input id="username"
+ maxlength="24"
+ dir="ltr"
+ placeholder="Username">
 
  <div class="notice">
- آیدی باید ۴ تا ۲۴ حرف انگلیسی، عدد یا زیرخط باشد.
+ آیدی باید ۴ تا ۲۴ نویسه انگلیسی،
+ عدد یا زیرخط باشد.
  </div>
 
  <button id="saveProfile" class="primary">
-  تکمیل ثبت‌نام
+ تکمیل ثبت‌نام
  </button>
 
  <button id="profileLogout" class="secondary">
-  خروج از حساب
+ خروج
  </button>
 
- <div id="profileMessage" hidden></div>
+ <div id="profileMessage" class="error"></div>
 
 </section>
 
-<section id="home" class="screen" hidden>
+<section class="screen" id="home" hidden>
 
  <header>
 
-  <div>
-   <strong>Cham</strong>
-   <small id="myName"></small>
-  </div>
+  <button class="icon" id="menu">☰</button>
 
-  <div class="actions">
+  <strong class="grow">Champ</strong>
 
-   <button id="refresh" class="icon">
-    ↻
-   </button>
+  <button class="icon" id="refresh">↻</button>
 
-   <button id="logout" class="icon">
-    خروج
-   </button>
-
-  </div>
+  <button class="icon" id="searchButton">⌕</button>
 
  </header>
 
- <div class="search">
-  <input
-   id="search"
-   placeholder="جست‌وجوی نام یا آیدی...">
+ <div class="homeTabs">
+
+  <button class="active" id="allTab">
+   گفتگوها
+  </button>
+
+  <button id="peopleTab">
+   جست‌وجوی کاربران
+  </button>
+
+ </div>
+
+ <div id="searchBox" hidden>
+
+  <input id="search"
+   placeholder="جست‌وجوی آیدی کاربر..."
+   autocomplete="off">
+
  </div>
 
  <div id="contacts"></div>
 
- <div class="notice">
- Cham • نسخه آزمایشی
- </div>
+ <button id="newChat" class="fab">✎</button>
 
 </section>
 
-<section id="chat" class="screen" hidden>
+<section class="screen" id="chat" hidden>
 
  <header>
 
-  <button id="back" class="icon">
-   بازگشت
-  </button>
+  <button class="icon" id="back">→</button>
 
-  <div>
+  <div class="avatar small" id="peerAvatar"></div>
+
+  <div class="grow">
    <strong id="peerName"></strong>
    <small id="peerUsername"></small>
   </div>
 
+  <button class="icon" id="refreshChat">↻</button>
+
+  <button class="icon" id="peerInfo">⋮</button>
+
  </header>
 
- <div class="notice">
- نسخه آزمایشی؛ بدون رمزنگاری سرتاسری
- </div>
+ <div class="notice" id="retentionNotice"></div>
+
+ <button id="older" hidden>
+ مشاهده پیام‌های قدیمی‌تر
+ </button>
 
  <div id="messages"></div>
 
  <div id="chatStatus"></div>
 
+ <div id="composeContext" hidden>
+
+  <div id="contextText"></div>
+
+  <button class="icon" id="cancelContext">×</button>
+
+ </div>
+
  <footer>
 
-  <input
-   id="message"
-   placeholder="پیامی بنویسید..."
-   maxlength="4000"
-   autocomplete="off">
+  <textarea id="message"
+  rows="1"
+  maxlength="4000"
+  placeholder="پیامی بنویسید..."></textarea>
 
-  <button id="send" class="send">
-   ارسال
-  </button>
+  <button id="send" class="send">➤</button>
 
  </footer>
 
 </section>
 
+<div id="overlay" class="overlay" hidden></div>
+
+<aside id="drawer" hidden>
+
+ <div class="drawerTop">
+
+  <div class="avatar" id="myAvatar"></div>
+
+  <strong id="myName"></strong>
+
+  <small id="myUsername"></small>
+
+  <div class="founder" id="myBadge"></div>
+
+ </div>
+
+ <button id="editProfile" class="drawerItem">
+ 👤　پروفایل من
+ </button>
+
+ <button id="saved" class="drawerItem">
+ 🔖　پیام‌های ذخیره‌شده
+ </button>
+
+ <button id="findUser" class="drawerItem">
+ 🔍　جست‌وجوی کاربران
+ </button>
+
+ <button id="theme" class="drawerItem">
+ 🌙　تغییر حالت شب و روز
+ </button>
+
+ <div class="divider"></div>
+
+ <button id="about" class="drawerItem">
+ ℹ️　درباره Champ
+ </button>
+
+ <button id="logout" class="drawerItem danger">
+ ↪　خروج از حساب
+ </button>
+
+ <div class="notice">
+ Champ Messenger 0.3.0
+ <br>
+ Created by Yasi
+ </div>
+
+</aside>
+
+<dialog id="actions">
+
+ <div id="emojiOptions"></div>
+
+ <div class="divider"></div>
+
+ <button class="option" id="replyAction">
+ ↩️　پاسخ به پیام
+ </button>
+
+ <button class="option" id="copyAction">
+ 📋　کپی متن
+ </button>
+
+ <button class="option" id="saveAction">
+ 🔖　ذخیره پیام
+ </button>
+
+ <button class="option" id="editAction">
+ ✏️　ویرایش پیام
+ </button>
+
+ <button class="option danger" id="deleteAction">
+ 🗑️　حذف پیام
+ </button>
+
+ <button class="secondary" id="closeActions">
+ بستن
+ </button>
+
+</dialog>
+
+<dialog id="profileDialog">
+
+ <h3>ویرایش پروفایل</h3>
+
+ <input id="editName"
+ maxlength="50"
+ placeholder="نام نمایشی">
+
+ <textarea id="editBio"
+ maxlength="150"
+ rows="4"
+ placeholder="بیوگرافی"></textarea>
+
+ <button id="updateProfile" class="primary">
+ ذخیره تغییرات
+ </button>
+
+ <button id="closeProfile" class="secondary">
+ انصراف
+ </button>
+
+</dialog>
+
+<dialog id="infoDialog">
+
+ <h3 id="infoTitle"></h3>
+
+ <div id="infoText"
+ style="white-space:pre-wrap;line-height:2.2"></div>
+
+ <button class="secondary" id="closeInfo">
+ بستن
+ </button>
+
+</dialog>
+
 <script>
 
 "use strict";
-
-/* CHAM MESSENGER 0.2.0 */
 
 const SERVER =
 "https://cpyslkmkopfsfpuwjplh.supabase.co";
@@ -586,181 +1035,219 @@ const WEBSITE =
 
 const $ = id => document.getElementById(id);
 
-let registerMode = false;
+const EMOJIS=[
+ "❤️","😂","👍","🔥","😍","😢","😮","👎"
+];
 
-let session = null;
-let me = null;
-let peer = null;
-let people = [];
+const PAGE_SIZE=30;
 
-let chatTimer = null;
-let errorTimer = null;
-let chatVersion = 0;
-let latestRequest = 0;
-let refreshing = null;
-let authVersion = 0;
-
-/* DISPLAY */
+let session=null;
+let me=null;
+let peer=null;
+let selected=null;
+let replyTo=null;
+let editTarget=null;
+let messages=[];
+let reactions=[];
+let registerMode=false;
+let refreshing=null;
+let peopleMode=false;
+let hasOlder=false;
+let loading=false;
+let chatVersion=0;
+let authVersion=0;
+let inboxVersion=0;
+let searchVersion=0;
+let lastSync=0;
+let timer=null;
+let inboxTimer=null;
+let searchTimer=null;
+let toastTimer=null;
+let holdingTimer=null;
 
 function show(id){
 
  ["auth","profile","home","chat"].forEach(name=>{
-
-  $(name).hidden = name !== id;
-
+  $(name).hidden=name!==id;
  });
 
 }
 
-function messageBox(id,text,success=false){
+function toast(text){
 
- const element = $(id);
+ $("toast").textContent=text;
+ $("toast").hidden=false;
 
- element.hidden = false;
+ clearTimeout(toastTimer);
 
- element.className = success
-  ? "success"
-  : "error";
-
- element.textContent = text;
-
-}
-
-function notify(text){
-
- $("globalError").hidden = false;
-
- $("globalError").textContent = text;
-
- clearTimeout(errorTimer);
-
- errorTimer = setTimeout(()=>{
-
-  $("globalError").hidden = true;
-
- },7000);
+ toastTimer=setTimeout(()=>{
+  $("toast").hidden=true;
+ },5000);
 
 }
 
-function friendlyError(error){
+function friendly(error){
 
- const text = String(
-  error?.message || error || ""
- );
+ const text=String(error?.message||error||"");
 
- if(error?.name === "AbortError"){
-  return "سرور پاسخ نداد. اتصال اینترنت را بررسی کنید.";
+ if(error?.name==="AbortError"){
+  return "زمان انتظار سرور تمام شد.";
  }
 
- if(/failed to fetch|networkerror|load failed/i.test(text)){
-  return "ارتباط با Supabase برقرار نشد. شبکه یا دسترسی به سرور را بررسی کنید.";
+ if(/failed to fetch|networkerror/i.test(text)){
+  return "ارتباط با سرور برقرار نشد.";
  }
 
  if(/invalid login credentials/i.test(text)){
-  return "ایمیل یا رمز عبور صحیح نیست.";
+  return "ایمیل یا رمز عبور اشتباه است.";
  }
 
  if(/email not confirmed/i.test(text)){
   return "ابتدا ایمیل خود را تأیید کنید.";
  }
 
- if(/already registered/i.test(text)){
-  return "این ایمیل قبلاً ثبت شده است.";
+ if(/rate limit/i.test(text)){
+  return "درخواست‌ها زیاد است؛ کمی بعد امتحان کنید.";
  }
 
- if(/rate limit/i.test(text)){
-  return "تعداد درخواست‌ها زیاد است. کمی بعد امتحان کنید.";
+ if(/duplicate key/i.test(text)){
+  return "این اطلاعات قبلاً ثبت شده است.";
+ }
+
+ if(/permission denied|row-level security/i.test(text)){
+  return "مجوزهای دیتابیس باید بررسی شوند.";
  }
 
  if(/invalid api key/i.test(text)){
   return "کلید اتصال به سرور معتبر نیست.";
  }
 
- if(/duplicate key/i.test(text)){
-  return "این نام کاربری قبلاً انتخاب شده است.";
- }
-
- if(/email address.*invalid/i.test(text)){
-  return "آدرس ایمیل معتبر نیست.";
- }
-
- if(/row-level security|permission denied/i.test(text)){
-  return "مجوز دسترسی دیتابیس باید بررسی شود.";
- }
-
- return text || "خطای ناشناخته";
+ return text||"خطای ناشناخته";
 
 }
 
-/* DIRECT API CONNECTION */
+function report(error){
+ toast(friendly(error));
+}
 
-async function request(
- path,
- {
-  method="GET",
-  body,
-  token,
-  extraHeaders={}
- }={}
-){
+function node(tag,cls,text){
 
- const controller = new AbortController();
+ const item=document.createElement(tag);
 
- const timeout = setTimeout(()=>{
+ if(cls)item.className=cls;
+
+ if(text!==undefined)item.textContent=text;
+
+ return item;
+
+}
+
+function timeOf(value){
+
+ return new Date(value).toLocaleTimeString(
+  "fa-IR",{
+   hour:"2-digit",
+   minute:"2-digit"
+  }
+ );
+
+}
+
+function dayOf(value){
+
+ return new Date(value).toLocaleDateString(
+  "fa-IR",{
+   year:"numeric",
+   month:"long",
+   day:"numeric"
+  }
+ );
+
+}
+
+function nameWithBadge(target,person){
+
+ target.replaceChildren();
+
+ target.append(
+  document.createTextNode(person.display_name)
+ );
+
+ if(person.is_verified){
+  target.append(node("span","verified","✓"));
+ }
+
+ if(person.is_founder){
+  target.append(node("span","founder"," 👑"));
+ }
+
+}
+
+function avatar(person,self=false){
+
+ const el=node(
+  "div",
+  "avatar"+(person.is_founder&&!self?" owner":"")
+ );
+
+ el.textContent=self
+  ?"★":Array.from(person.display_name)[0]||"?";
+
+ return el;
+
+}
+
+async function request(path,options={}){
+
+ const controller=new AbortController();
+
+ const timeout=setTimeout(()=>{
   controller.abort();
  },15000);
 
- const headers = {
-  "apikey":API_KEY,
+ const headers={
+  apikey:API_KEY,
   "Content-Type":"application/json",
-  ...extraHeaders
+  ...(options.headers||{})
  };
 
- if(token){
-  headers.Authorization = "Bearer " + token;
+ if(options.token){
+  headers.Authorization="Bearer "+options.token;
  }
 
  try{
 
-  const response = await fetch(
-   SERVER + path,
-   {
-    method,
-    headers,
-    signal:controller.signal,
-    cache:"no-store",
-    credentials:"omit",
-    body:body === undefined
-     ? undefined
-     : JSON.stringify(body)
-   }
-  );
+  const response=await fetch(SERVER+path,{
+   method:options.method||"GET",
+   headers,
+   cache:"no-store",
+   credentials:"omit",
+   signal:controller.signal,
+   body:options.body===undefined
+    ?undefined:JSON.stringify(options.body)
+  });
 
-  const raw = await response.text();
+  const raw=await response.text();
 
-  let data = null;
+  let data=null;
 
   if(raw){
-
    try{
-    data = JSON.parse(raw);
-   }catch{
-    data = null;
-   }
-
+    data=JSON.parse(raw);
+   }catch{}
   }
 
   if(!response.ok){
 
-   const error = new Error(
-    data?.msg ||
-    data?.message ||
-    data?.error_description ||
-    data?.error ||
-    "خطای سرور HTTP " + response.status
+   const error=new Error(
+    data?.msg||
+    data?.message||
+    data?.error_description||
+    data?.error||
+    "HTTP "+response.status
    );
 
-   error.status = response.status;
+   error.status=response.status;
 
    throw error;
 
@@ -776,83 +1263,27 @@ async function request(
 
 }
 
-/* SERVER TEST */
-
-async function testServer(){
-
- $("connection").style.color="#ffcd72";
-
- $("connection").textContent=
- "⏳ در حال بررسی اتصال به سرور...";
-
- $("testServer").disabled=true;
-
- try{
-
-  await request("/auth/v1/settings");
-
-  $("connection").style.color="#2cdda0";
-
-  $("connection").textContent=
-  "● ارتباط با سرور برقرار است";
-
- }catch(error){
-
-  $("connection").style.color="#ff8498";
-
-  $("connection").textContent=
-  "⚠ " + friendlyError(error);
-
- }finally{
-
-  $("testServer").disabled=false;
-
- }
-
-}
-
-/* ACCOUNT */
-
-function changeMode(register){
-
- registerMode = register;
-
- $("loginTab").classList.toggle(
-  "active",!register
- );
-
- $("registerTab").classList.toggle(
-  "active",register
- );
-
- $("password2").hidden = !register;
-
- $("password").autocomplete = register
-  ? "new-password"
-  : "current-password";
-
- $("submitAuth").textContent = register
-  ? "ساخت حساب جدید"
-  : "ورود به چَم";
-
- $("authMessage").hidden=true;
-
-}
-
 function storeSession(data){
 
- if(!data?.access_token || !data?.user?.id){
-  throw new Error("اطلاعات ورود کامل دریافت نشد.");
+ if(!data?.access_token||!data?.user?.id){
+  throw new Error("اطلاعات ورود معتبر نیست.");
  }
 
- session = {
+ session={
   access_token:data.access_token,
   refresh_token:data.refresh_token,
   user:data.user,
-  expires_at:data.expires_at ||
-   Math.floor(Date.now()/1000) +
-   (data.expires_in || 3600)
+  expires_at:data.expires_at||
+   Math.floor(Date.now()/1000)+
+   (data.expires_in||3600)
  };
+
+ try{
+  sessionStorage.setItem(
+   "champ_session_v3",
+   JSON.stringify(session)
+  );
+ }catch{}
 
 }
 
@@ -862,14 +1293,12 @@ async function validToken(){
   throw new Error("ابتدا وارد حساب شوید.");
  }
 
- const now=Math.floor(Date.now()/1000);
-
- if(session.expires_at > now+60){
+ if(session.expires_at>Date.now()/1000+60){
   return session.access_token;
  }
 
  if(!session.refresh_token){
-  throw new Error("نشست منقضی شده. دوباره وارد شوید.");
+  throw new Error("نشست منقضی شده است.");
  }
 
  if(!refreshing){
@@ -906,82 +1335,128 @@ async function validToken(){
 
 }
 
-async function database(path,options={}){
+async function db(path,options={}){
 
  const token=await validToken();
 
  return request(
   "/rest/v1/"+path,
-  {
-   ...options,
-   token
-  }
+  {...options,token}
  );
+
+}
+
+async function write(path,method,body){
+
+ return db(path,{
+  method,
+  body,
+  headers:{
+   Prefer:"return=representation"
+  }
+ });
+
+}
+
+async function testServer(){
+
+ $("connection").textContent=
+ "در حال بررسی اتصال...";
+
+ try{
+
+  await request("/auth/v1/settings");
+
+  $("connection").style.color="var(--green)";
+
+  $("connection").textContent=
+  "● ارتباط با سرور برقرار است";
+
+ }catch(error){
+
+  $("connection").style.color="var(--red)";
+
+  $("connection").textContent=friendly(error);
+
+ }
+
+}
+
+function changeMode(register){
+
+ registerMode=register;
+
+ $("loginTab").classList.toggle(
+  "active",!register
+ );
+
+ $("registerTab").classList.toggle(
+  "active",register
+ );
+
+ $("password2").hidden=!register;
+
+ $("password").autocomplete=register
+  ?"new-password":"current-password";
+
+ $("submitAuth").textContent=register
+  ?"ساخت حساب جدید":"ورود به Champ";
+
+ $("authMessage").textContent="";
 
 }
 
 async function authenticate(){
 
+ if($("submitAuth").disabled)return;
+
  const email=$("email").value.trim();
 
  const password=$("password").value;
 
- const repeated=$("password2").value;
+ if(!email||!$("email").checkValidity()){
 
- const registering=registerMode;
-
- if(!email || !$("email").checkValidity()){
-
-  messageBox(
-   "authMessage",
-   "لطفاً یک ایمیل معتبر وارد کنید."
-  );
+  $("authMessage").textContent=
+  "ایمیل معتبر وارد کنید.";
 
   return;
-
  }
 
  if(password.length<8){
 
-  messageBox(
-   "authMessage",
-   "رمز عبور باید حداقل ۸ کاراکتر باشد."
-  );
+  $("authMessage").textContent=
+  "رمز عبور حداقل ۸ نویسه باشد.";
 
   return;
-
  }
 
- if(registering && password!==repeated){
+ if(registerMode&&
+ password!==$("password2").value){
 
-  messageBox(
-   "authMessage",
-   "رمز عبور و تکرار آن یکسان نیستند."
-  );
+  $("authMessage").textContent=
+  "رمز عبور و تکرار آن یکسان نیستند.";
 
   return;
-
  }
+
+ const register=registerMode;
 
  $("submitAuth").disabled=true;
-
  $("loginTab").disabled=true;
-
  $("registerTab").disabled=true;
 
- $("submitAuth").textContent=
- "لطفاً صبر کنید...";
+ $("submitAuth").textContent="لطفاً صبر کنید...";
 
- $("authMessage").hidden=true;
+ $("authMessage").textContent="";
 
  try{
 
-  const endpoint=registering
-   ? "/auth/v1/signup?redirect_to="+
-     encodeURIComponent(WEBSITE)
-   : "/auth/v1/token?grant_type=password";
+  const path=register
+   ?"/auth/v1/signup?redirect_to="+
+    encodeURIComponent(WEBSITE)
+   :"/auth/v1/token?grant_type=password";
 
-  const data=await request(endpoint,{
+  const data=await request(path,{
    method:"POST",
    body:{email,password}
   });
@@ -989,18 +1464,14 @@ async function authenticate(){
   $("password").value="";
   $("password2").value="";
 
-  if(registering && !data?.access_token){
+  if(register&&!data?.access_token){
 
    changeMode(false);
 
-   messageBox(
-    "authMessage",
-    "درخواست ثبت‌نام دریافت شد. ایمیل تأیید و پوشه اسپم را بررسی کنید. سپس با رمز عبور وارد شوید.",
-    true
-   );
+   $("authMessage").textContent=
+   "ایمیل تأیید و پوشه اسپم را بررسی کنید.";
 
    return;
-
   }
 
   storeSession(data);
@@ -1011,105 +1482,80 @@ async function authenticate(){
 
  }catch(error){
 
-  messageBox(
-   "authMessage",
-   friendlyError(error)
-  );
+  $("authMessage").textContent=friendly(error);
 
  }finally{
 
   $("submitAuth").disabled=false;
-
   $("loginTab").disabled=false;
-
   $("registerTab").disabled=false;
 
   $("submitAuth").textContent=registerMode
-   ? "ساخت حساب جدید"
-   : "ورود به چَم";
+   ?"ساخت حساب جدید":"ورود به Champ";
 
  }
 
 }
 
-/* PROFILE */
-
 async function openAccount(){
 
  const version=authVersion;
 
- const id=session.user.id;
-
- const rows=await database(
-  "cham_profiles?select=id,username,display_name"+
-  "&id=eq."+encodeURIComponent(id)+
+ const rows=await db(
+  "cham_profiles?select=*"+
+  "&id=eq."+session.user.id+
   "&limit=1"
  );
 
  if(version!==authVersion)return;
 
  if(!Array.isArray(rows)){
-  throw new Error("پاسخ پروفایل معتبر نیست.");
+  throw new Error("اطلاعات حساب دریافت نشد.");
  }
 
- if(rows.length===0){
-
-  $("profileMessage").hidden=true;
-
+ if(!rows.length){
   show("profile");
-
   return;
-
  }
 
  me=rows[0];
 
- $("myName").textContent=
- me.display_name+" • @"+me.username;
+ updateDrawer();
 
  show("home");
 
- try{
+ showInbox();
 
-  await loadContacts();
+ clearInterval(inboxTimer);
 
- }catch(error){
+ inboxTimer=setInterval(()=>{
 
-  notify(friendlyError(error));
+  if(
+   !document.hidden&&
+   !$("home").hidden&&
+   !peopleMode
+  ){
+   loadInbox().catch(()=>{});
+  }
 
- }
+ },45000);
 
 }
 
-async function saveProfile(){
+async function createProfile(){
 
- const username=$("username")
-  .value.trim().toLowerCase()
-  .replace(/^@/,"");
+ const username=$("username").value
+ .trim().toLowerCase().replace(/^@/,"");
 
- const displayName=$("displayName")
-  .value.trim();
+ const display_name=$("displayName").value.trim();
 
- if(!displayName){
+ if(!display_name||
+ !/^[a-z0-9_]{4,24}$/.test(username)){
 
-  messageBox(
-   "profileMessage",
-   "نام نمایشی خود را وارد کنید."
-  );
+  $("profileMessage").textContent=
+  "نام نمایشی یا آیدی معتبر نیست.";
 
   return;
-
- }
-
- if(!/^[a-z0-9_]{4,24}$/.test(username)){
-
-  messageBox(
-   "profileMessage",
-   "نام کاربری معتبر نیست. مثال: yasan"
-  );
-
-  return;
-
  }
 
  $("saveProfile").disabled=true;
@@ -1118,16 +1564,10 @@ async function saveProfile(){
 
   const version=authVersion;
 
-  await database("cham_profiles",{
-   method:"POST",
-   body:{
-    username,
-    display_name:displayName
-   },
-   extraHeaders:{
-    Prefer:"return=minimal"
-   }
-  });
+  await write(
+   "cham_profiles","POST",
+   {username,display_name}
+  );
 
   if(version===authVersion){
    await openAccount();
@@ -1135,10 +1575,7 @@ async function saveProfile(){
 
  }catch(error){
 
-  messageBox(
-   "profileMessage",
-   friendlyError(error)
-  );
+  $("profileMessage").textContent=friendly(error);
 
  }finally{
 
@@ -1148,259 +1585,1053 @@ async function saveProfile(){
 
 }
 
-/* CONTACTS */
+function updateDrawer(){
 
-async function loadContacts(){
+ nameWithBadge($("myName"),me);
 
- if(!me)return;
+ $("myAvatar").textContent=
+ Array.from(me.display_name)[0]||"C";
 
- const version=authVersion;
-
- const rows=await database(
-  "cham_profiles?select=id,username,display_name"+
-  "&order=created_at.desc&limit=100"
+ $("myAvatar").classList.toggle(
+  "owner",!!me.is_founder
  );
 
- if(version!==authVersion || !me)return;
+ $("myUsername").textContent="@"+me.username;
 
- if(!Array.isArray(rows)){
-  throw new Error("دریافت کاربران ناموفق بود.");
- }
-
- people=rows.filter(person=>
-  person.id!==me.id
- );
-
- renderContacts();
+ $("myBadge").textContent=me.is_founder
+  ?"👑 CHAMP FOUNDER":"";
 
 }
 
-function renderContacts(){
+function drawer(open){
+
+ $("drawer").hidden=!open;
+ $("overlay").hidden=!open;
+
+}
+
+function info(title,text){
+
+ $("infoTitle").textContent=title;
+ $("infoText").textContent=text;
+ $("infoDialog").showModal();
+
+}
+
+async function updateProfile(){
+
+ const display_name=$("editName").value.trim();
+
+ const bio=$("editBio").value.trim();
+
+ if(!display_name){
+  alert("نام نمی‌تواند خالی باشد.");
+  return;
+ }
+
+ $("updateProfile").disabled=true;
+
+ try{
+
+  const rows=await write(
+   "cham_profiles?id=eq."+me.id,
+   "PATCH",
+   {display_name,bio}
+  );
+
+  if(!rows?.length){
+   throw new Error("پروفایل ذخیره نشد.");
+  }
+
+  me=rows[0];
+
+  updateDrawer();
+
+  $("profileDialog").close();
+
+  toast("پروفایل بروزرسانی شد.");
+
+  showInbox();
+
+ }catch(error){
+
+  alert(friendly(error));
+
+ }finally{
+
+  $("updateProfile").disabled=false;
+
+ }
+
+}
+
+function contact(person,item=null){
+
+ const self=person.id===me.id;
+
+ const button=node("button","contact");
+
+ button.append(avatar(person,self));
+
+ const details=node("div","grow");
+
+ const row=node("div","row");
+
+ const title=node("strong","grow");
+
+ if(self){
+
+  title.textContent="پیام‌های ذخیره‌شده";
+
+ }else{
+
+  nameWithBadge(title,person);
+
+ }
+
+ row.append(title);
+
+ if(item?.last_time){
+
+  row.append(
+   node("span","date",timeOf(item.last_time))
+  );
+
+ }
+
+ const preview=node("div","preview");
+
+ preview.textContent=item?.last_message
+  ?(item.sent_by_me?"شما: ":"")+item.last_message
+  :self
+   ?"فضای شخصی شما"
+   :"@"+person.username;
+
+ details.append(row,preview);
+
+ button.append(details);
+
+ button.onclick=()=>openChat(person);
+
+ return button;
+
+}
+
+async function loadInbox(){
 
  if(!me)return;
+
+ const version=++inboxVersion;
+
+ const account=me.id;
+
+ const rows=await db(
+  "rpc/champ_inbox",
+  {method:"POST",body:{}}
+ );
+
+ if(
+  !me||
+  me.id!==account||
+  peopleMode||
+  version!==inboxVersion
+ )return;
+
+ if(!Array.isArray(rows)){
+  throw new Error("دریافت گفتگوها ناموفق بود.");
+ }
 
  const container=$("contacts");
 
  container.replaceChildren();
 
- const query=$("search").value
-  .trim()
-  .toLowerCase()
-  .replace(/^@/,"");
+ const self=rows.find(
+  item=>item.peer_id===me.id
+ );
+
+ container.append(contact(me,self));
 
  let count=0;
 
- for(const person of [me,...people]){
+ for(const item of rows){
 
-  const self=person.id===me.id;
-
-  if(
-   query &&
-   !person.username.includes(query) &&
-   !person.display_name.toLowerCase()
-    .includes(query)
-  ){
-   continue;
-  }
+  if(item.peer_id===me.id)continue;
 
   count++;
 
-  const button=document.createElement("button");
-
-  button.className="contact";
-
-  const avatar=document.createElement("div");
-
-  avatar.className="avatar";
-
-  avatar.textContent=self
-   ? "★"
-   : person.display_name.charAt(0);
-
-  const info=document.createElement("div");
-
-  const name=document.createElement("strong");
-
-  name.textContent=self
-   ? "پیام‌های ذخیره‌شده"
-   : person.display_name;
-
-  const username=document.createElement("small");
-
-  username.textContent="@"+person.username;
-
-  info.append(name,username);
-
-  button.append(avatar,info);
-
-  button.onclick=()=>openChat(person);
-
-  container.appendChild(button);
+  container.append(contact({
+   id:item.peer_id,
+   username:item.username,
+   display_name:item.display_name,
+   is_verified:item.is_verified,
+   is_founder:item.is_founder
+  },item));
 
  }
 
- if(count===0){
+ if(!count){
 
-  const empty=document.createElement("div");
-
-  empty.className="notice";
-
-  empty.textContent="کاربری پیدا نشد.";
-
-  container.appendChild(empty);
+  container.append(
+   node(
+    "div","empty",
+    "هنوز گفتگویی ندارید. برای شروع روی مداد بزنید."
+   )
+  );
 
  }
 
 }
 
-/* CHAT */
+function showInbox(){
+
+ peopleMode=false;
+
+ searchVersion++;
+
+ clearTimeout(searchTimer);
+
+ $("searchBox").hidden=true;
+
+ $("allTab").classList.add("active");
+
+ $("peopleTab").classList.remove("active");
+
+ $("contacts").replaceChildren();
+
+ if(me){
+  $("contacts").append(contact(me));
+ }
+
+ loadInbox().catch(report);
+
+}
+
+function showSearch(){
+
+ peopleMode=true;
+
+ inboxVersion++;
+
+ $("searchBox").hidden=false;
+
+ $("allTab").classList.remove("active");
+
+ $("peopleTab").classList.add("active");
+
+ $("search").value="";
+
+ $("contacts").replaceChildren(
+  node(
+   "div","empty",
+   "حداقل دو حرف از ابتدای آیدی کاربر را وارد کنید."
+  )
+ );
+
+ $("search").focus();
+
+}
+
+async function searchUsers(){
+
+ const query=$("search").value
+  .trim().toLowerCase().replace(/^@/,"");
+
+ const version=++searchVersion;
+
+ if(!/^[a-z0-9_]{2,24}$/.test(query)){
+
+  $("contacts").replaceChildren(
+   node("div","empty","آیدی انگلیسی وارد کنید.")
+  );
+
+  return;
+ }
+
+ const pattern=query.replaceAll("_","\\_")+"*";
+
+ const rows=await db(
+  "cham_profiles"+
+  "?select=id,username,display_name,is_verified,is_founder"+
+  "&username=ilike."+encodeURIComponent(pattern)+
+  "&order=username.asc&limit=30"
+ );
+
+ if(
+  version!==searchVersion||
+  !peopleMode||!me
+ )return;
+
+ const container=$("contacts");
+
+ container.replaceChildren();
+
+ for(const person of rows||[]){
+  container.append(contact(person));
+ }
+
+ if(!rows?.length){
+
+  container.append(
+   node("div","empty","کاربری پیدا نشد.")
+  );
+
+ }
+
+}
+
+function conversationFilter(){
+
+ const a=me.id;
+ const b=peer.id;
+
+ return "&or="+encodeURIComponent(
+  "(and(sender_id.eq."+a+
+  ",receiver_id.eq."+b+
+  "),and(sender_id.eq."+b+
+  ",receiver_id.eq."+a+"))"
+ );
+
+}
+
+function clearContext(){
+
+ if(editTarget){
+  $("message").value="";
+ }
+
+ replyTo=null;
+ editTarget=null;
+
+ $("composeContext").hidden=true;
+
+ $("send").textContent="➤";
+
+}
 
 function openChat(person){
 
- clearInterval(chatTimer);
+ clearInterval(timer);
 
  chatVersion++;
 
+ loading=false;
+
  peer=person;
+ selected=null;
+ messages=[];
+ reactions=[];
+ hasOlder=false;
+ lastSync=0;
 
- $("peerName").textContent=
-  person.id===me.id
-   ? "پیام‌های ذخیره‌شده"
-   : person.display_name;
+ clearContext();
 
- $("peerUsername").textContent=
-  "@"+person.username;
+ $("message").value="";
 
  $("messages").replaceChildren();
 
- $("message").value="";
+ $("older").hidden=true;
 
  $("chatStatus").textContent=
  "در حال دریافت پیام‌ها...";
 
+ const self=person.id===me.id;
+
+ if(self){
+
+  $("peerName").textContent=
+  "پیام‌های ذخیره‌شده";
+
+ }else{
+
+  nameWithBadge($("peerName"),person);
+
+ }
+
+ $("peerAvatar").textContent=self
+  ?"★":Array.from(person.display_name)[0];
+
+ $("peerUsername").textContent=
+ "@"+person.username;
+
+ $("retentionNotice").textContent=self
+  ?"فضای شخصی شما؛ بدون حذف زمان‌بندی‌شده"
+  :"نسخه آزمایشی؛ بدون رمزنگاری سرتاسری";
+
  show("chat");
 
- loadMessages();
+ syncMessages(true);
 
- chatTimer=setInterval(()=>{
+ timer=setInterval(()=>{
 
-  if(!document.hidden && peer){
-   loadMessages();
+  if(!document.hidden&&peer&&!loading){
+
+   syncMessages(Date.now()-lastSync>90000);
+
   }
 
- },5000);
+ },12000);
 
 }
 
-async function loadMessages(){
+function mergeMessages(rows){
 
- if(!peer || !me)return;
+ const map=new Map(
+  messages.map(item=>[item.id,item])
+ );
+
+ for(const item of rows){
+  map.set(item.id,item);
+ }
+
+ messages=Array.from(map.values())
+ .sort((a,b)=>a.id-b.id);
+
+}
+
+async function fetchReactions(ids,version){
+
+ if(!ids.length)return;
+
+ const rows=await db(
+  "champ_reactions"+
+  "?select=message_id,user_id,emoji"+
+  "&message_id=in.("+ids.join(",")+")"+
+  "&limit=1000"
+ );
+
+ if(version!==chatVersion)return;
+
+ const set=new Set(ids);
+
+ reactions=reactions
+ .filter(item=>!set.has(item.message_id))
+ .concat(rows||[]);
+
+}
+
+async function syncMessages(full=false){
+
+ if(!peer||!me||loading)return;
+
+ loading=true;
 
  const version=chatVersion;
 
- const requestId=++latestRequest;
+ const container=$("messages");
 
- const a=me.id;
+ const nearBottom=
+ container.scrollHeight-
+ container.scrollTop-
+ container.clientHeight<100;
 
- const b=peer.id;
+ const previousMax=messages.at(-1)?.id;
 
- const filter=
-  "(and(sender_id.eq."+a+
-  ",receiver_id.eq."+b+
-  "),and(sender_id.eq."+b+
-  ",receiver_id.eq."+a+"))";
+ const incremental=!full&&previousMax;
 
  try{
 
-  const rows=await database(
+  let path=
    "cham_messages"+
-   "?select=id,body,sender_id,created_at"+
-   "&or="+encodeURIComponent(filter)+
-   "&order=id.desc&limit=100"
-  );
+   "?select=id,body,sender_id,receiver_id,"+
+   "created_at,reply_to,edited_at"+
+   conversationFilter();
 
-  if(
-   version!==chatVersion ||
-   requestId!==latestRequest
-  )return;
+  if(incremental){
+
+   path+="&id=gt."+previousMax+
+   "&order=id.asc&limit=50";
+
+  }else{
+
+   path+="&order=id.desc&limit="+PAGE_SIZE;
+
+  }
+
+  const rows=await db(path);
+
+  if(version!==chatVersion)return;
 
   if(!Array.isArray(rows)){
-   throw new Error("دریافت پیام‌ها ناموفق بود.");
+   throw new Error("پیام‌ها دریافت نشدند.");
   }
 
-  const container=$("messages");
+  if(!incremental){
 
-  const nearBottom=
-   container.scrollHeight-
-   container.scrollTop-
-   container.clientHeight<100;
+   const min=rows.at(-1)?.id;
 
-  const fragment=document.createDocumentFragment();
+   if(rows.length<PAGE_SIZE){
 
-  for(const item of rows.reverse()){
+    messages=[];
+    hasOlder=false;
 
-   const bubble=document.createElement("div");
+   }else{
 
-   bubble.className="bubble"+
-    (item.sender_id===a?" mine":"");
+    messages=messages.filter(item=>item.id<min);
+    hasOlder=true;
 
-   const text=document.createElement("div");
+   }
 
-   text.dir="auto";
-
-   text.textContent=item.body;
-
-   const time=document.createElement("div");
-
-   time.className="time";
-
-   time.textContent=new Date(
-    item.created_at
-   ).toLocaleTimeString("fa-IR",{
-    hour:"2-digit",
-    minute:"2-digit"
-   });
-
-   bubble.append(text,time);
-
-   fragment.appendChild(bubble);
+   lastSync=Date.now();
 
   }
 
-  container.replaceChildren(fragment);
+  mergeMessages(rows);
 
-  if(nearBottom){
-   container.scrollTop=container.scrollHeight;
+  if(rows.length){
+
+   await fetchReactions(
+    rows.map(item=>item.id),
+    version
+   );
+
+  }
+
+  if(version!==chatVersion)return;
+
+  if(rows.length||!incremental){
+
+   renderMessages();
+
+   if(nearBottom||!previousMax){
+
+    container.scrollTop=container.scrollHeight;
+
+   }
+
   }
 
   $("chatStatus").textContent=
-   rows.length===0
-    ? "اولین پیام را ارسال کنید."
-    : "";
+   messages.length?"":"اولین پیام را ارسال کنید.";
 
  }catch(error){
 
-  if(
-   version===chatVersion &&
-   requestId===latestRequest
-  ){
+  if(version===chatVersion){
 
-   $("chatStatus").textContent=
-   friendlyError(error);
+   $("chatStatus").textContent=friendly(error);
 
+  }
+
+ }finally{
+
+  if(version===chatVersion){
+   loading=false;
   }
 
  }
 
 }
 
-/* SEND */
+async function olderMessages(){
+
+ if(!messages.length||!peer||loading)return;
+
+ loading=true;
+
+ const version=chatVersion;
+
+ const first=messages[0].id;
+
+ const container=$("messages");
+
+ const oldHeight=container.scrollHeight;
+
+ try{
+
+  const rows=await db(
+   "cham_messages"+
+   "?select=id,body,sender_id,receiver_id,"+
+   "created_at,reply_to,edited_at"+
+   conversationFilter()+
+   "&id=lt."+first+
+   "&order=id.desc&limit="+PAGE_SIZE
+  );
+
+  if(version!==chatVersion)return;
+
+  hasOlder=rows.length===PAGE_SIZE;
+
+  mergeMessages(rows);
+
+  await fetchReactions(
+   rows.map(item=>item.id),
+   version
+  );
+
+  if(version!==chatVersion)return;
+
+  renderMessages();
+
+  container.scrollTop+=
+   container.scrollHeight-oldHeight;
+
+ }catch(error){
+
+  report(error);
+
+ }finally{
+
+  if(version===chatVersion){
+   loading=false;
+  }
+
+ }
+
+}
+
+function renderMessages(){
+
+ if(!peer||!me)return;
+
+ const container=$("messages");
+
+ const fragment=document.createDocumentFragment();
+
+ const map=new Map(
+  messages.map(item=>[item.id,item])
+ );
+
+ let previousDay="";
+
+ for(const item of messages){
+
+  const day=dayOf(item.created_at);
+
+  if(day!==previousDay){
+
+   fragment.append(node("div","day",day));
+
+   previousDay=day;
+
+  }
+
+  const mine=item.sender_id===me.id;
+
+  const bubble=node(
+   "div",
+   "bubble"+(mine?" mine":"")
+  );
+
+  bubble.id="msg-"+item.id;
+
+  if(item.reply_to){
+
+   const original=map.get(item.reply_to);
+
+   const quote=node("div","quote");
+
+   const sender=original
+    ?original.sender_id===me.id
+     ?"شما":peer.display_name
+    :"پاسخ به پیام";
+
+   quote.append(
+    node("strong","",sender),
+    node(
+     "div","",
+     original
+      ?original.body.slice(0,100)
+      :"پیام اصلی بارگذاری نشده است"
+    )
+   );
+
+   quote.onclick=event=>{
+
+    event.stopPropagation();
+
+    const target=$("msg-"+item.reply_to);
+
+    if(target){
+
+     target.scrollIntoView({
+      behavior:"smooth",
+      block:"center"
+     });
+
+     target.animate(
+      [{opacity:.3},{opacity:1}],
+      {duration:850}
+     );
+
+    }else{
+
+     toast("پیام‌های قدیمی‌تر را دریافت کنید.");
+
+    }
+
+   };
+
+   bubble.append(quote);
+
+  }
+
+  const text=node("div","messageText",item.body);
+
+  text.dir="auto";
+
+  bubble.append(text);
+
+  const counts=new Map();
+
+  for(const r of reactions){
+
+   if(r.message_id!==item.id)continue;
+
+   const current=counts.get(r.emoji)||
+    {count:0,mine:false};
+
+   current.count++;
+
+   if(r.user_id===me.id)current.mine=true;
+
+   counts.set(r.emoji,current);
+
+  }
+
+  if(counts.size){
+
+   const holder=node("div","reactions");
+
+   for(const [emoji,data] of counts){
+
+    const button=node(
+     "button",
+     "reaction"+(data.mine?" selected":""),
+     emoji+" "+data.count
+    );
+
+    button.onclick=event=>{
+
+     event.stopPropagation();
+
+     changeReaction(item,emoji).catch(report);
+
+    };
+
+    holder.append(button);
+
+   }
+
+   bubble.append(holder);
+
+  }
+
+  bubble.append(
+   node(
+    "div","time",
+    (item.edited_at?"ویرایش شده • ":"")+
+    timeOf(item.created_at)+
+    (mine?" ✓":"")
+   )
+  );
+
+  let startX=0;
+  let startY=0;
+  let pressed=false;
+
+  bubble.addEventListener("pointerdown",event=>{
+
+   if(event.target.closest("button"))return;
+
+   clearTimeout(holdingTimer);
+
+   pressed=true;
+
+   startX=event.clientX;
+   startY=event.clientY;
+
+   holdingTimer=setTimeout(()=>{
+
+    pressed=false;
+
+    openActions(item);
+
+   },500);
+
+  });
+
+  bubble.addEventListener("pointermove",event=>{
+
+   if(!pressed)return;
+
+   const dx=event.clientX-startX;
+   const dy=event.clientY-startY;
+
+   if(Math.abs(dx)>12||Math.abs(dy)>12){
+    clearTimeout(holdingTimer);
+   }
+
+  });
+
+  bubble.addEventListener("pointerup",event=>{
+
+   clearTimeout(holdingTimer);
+
+   const dx=event.clientX-startX;
+   const dy=event.clientY-startY;
+
+   if(pressed&&dx>65&&Math.abs(dy)<35){
+
+    selected=item;
+
+    startReply();
+
+   }
+
+   pressed=false;
+
+  });
+
+  bubble.addEventListener("pointercancel",()=>{
+
+   pressed=false;
+   clearTimeout(holdingTimer);
+
+  });
+
+  bubble.addEventListener("pointerleave",()=>{
+
+   clearTimeout(holdingTimer);
+
+  });
+
+  bubble.addEventListener("contextmenu",event=>{
+
+   event.preventDefault();
+
+   openActions(item);
+
+  });
+
+  bubble.ondblclick=()=>openActions(item);
+
+  fragment.append(bubble);
+
+ }
+
+ container.replaceChildren(fragment);
+
+ $("older").hidden=!hasOlder;
+
+}
+
+function openActions(item){
+
+ if($("actions").open||!peer)return;
+
+ selected=item;
+
+ const mine=item.sender_id===me.id;
+
+ $("editAction").hidden=!mine;
+
+ $("deleteAction").hidden=!mine;
+
+ $("saveAction").hidden=peer.id===me.id;
+
+ const holder=$("emojiOptions");
+
+ holder.replaceChildren();
+
+ for(const emoji of EMOJIS){
+
+  const button=node("button","",emoji);
+
+  button.onclick=()=>{
+
+   $("actions").close();
+
+   changeReaction(item,emoji).catch(report);
+
+  };
+
+  holder.append(button);
+
+ }
+
+ $("actions").showModal();
+
+}
+
+async function changeReaction(item,emoji){
+
+ const version=chatVersion;
+
+ const existing=reactions.find(r=>
+  r.message_id===item.id&&r.user_id===me.id
+ );
+
+ const path=
+ "champ_reactions?message_id=eq."+item.id+
+ "&user_id=eq."+me.id;
+
+ if(existing?.emoji===emoji){
+
+  await write(path,"DELETE");
+
+ }else if(existing){
+
+  await write(path,"PATCH",{emoji});
+
+ }else{
+
+  await write("champ_reactions","POST",{
+   message_id:item.id,
+   emoji
+  });
+
+ }
+
+ if(version!==chatVersion)return;
+
+ await fetchReactions([item.id],version);
+
+ if(version===chatVersion){
+  renderMessages();
+ }
+
+}
+
+function startReply(){
+
+ const item=selected;
+
+ if(!item)return;
+
+ if($("actions").open){
+  $("actions").close();
+ }
+
+ clearContext();
+
+ replyTo=item;
+
+ $("contextText").textContent=
+ "↩ پاسخ: "+item.body.slice(0,80);
+
+ $("composeContext").hidden=false;
+
+ $("message").focus();
+
+}
+
+function startEdit(){
+
+ const item=selected;
+
+ $("actions").close();
+
+ if(!item||item.sender_id!==me.id)return;
+
+ clearContext();
+
+ editTarget=item;
+
+ $("message").value=item.body;
+
+ $("contextText").textContent="✏️ ویرایش پیام";
+
+ $("composeContext").hidden=false;
+
+ $("send").textContent="✓";
+
+ $("message").focus();
+
+}
+
+async function removeMessage(){
+
+ const item=selected;
+
+ $("actions").close();
+
+ if(!item||item.sender_id!==me.id)return;
+
+ if(!confirm("این پیام حذف شود؟"))return;
+
+ const version=chatVersion;
+
+ const rows=await write(
+  "cham_messages?id=eq."+item.id+
+  "&sender_id=eq."+me.id,
+  "DELETE"
+ );
+
+ if(!rows?.length){
+  throw new Error("پیام حذف نشد.");
+ }
+
+ if(version!==chatVersion)return;
+
+ messages=messages.filter(m=>m.id!==item.id);
+
+ for(const m of messages){
+
+  if(m.reply_to===item.id){
+   m.reply_to=null;
+  }
+
+ }
+
+ reactions=reactions.filter(
+  r=>r.message_id!==item.id
+ );
+
+ if(
+  replyTo?.id===item.id||
+  editTarget?.id===item.id
+ ){
+  clearContext();
+ }
+
+ renderMessages();
+
+ toast("پیام حذف شد.");
+
+}
+
+async function saveMessage(){
+
+ const item=selected;
+
+ $("actions").close();
+
+ if(!item)return;
+
+ await write(
+  "cham_messages","POST",
+  {
+   receiver_id:me.id,
+   body:item.body
+  }
+ );
+
+ toast("پیام ذخیره شد.");
+
+}
+
+async function copyMessage(){
+
+ const text=selected.body;
+
+ $("actions").close();
+
+ try{
+
+  await navigator.clipboard.writeText(text);
+
+  toast("متن پیام کپی شد.");
+
+ }catch{
+
+  prompt("متن را کپی کنید:",text);
+
+ }
+
+}
 
 async function sendMessage(){
 
- if(!peer || !me || $("send").disabled){
-  return;
- }
+ if(!peer||!me||$("send").disabled)return;
 
  const input=$("message");
 
@@ -1408,54 +2639,77 @@ async function sendMessage(){
 
  if(!body)return;
 
+ const version=chatVersion;
+
  const target=peer.id;
 
- const version=chatVersion;
+ const editing=editTarget;
+
+ const replying=replyTo;
 
  $("send").disabled=true;
 
- $("chatStatus").textContent=
- "در حال ارسال...";
+ $("chatStatus").textContent="در حال ارسال...";
 
  try{
 
-  await database("cham_messages",{
+  let rows;
 
-   method:"POST",
+  if(editing){
 
-   body:{
+   rows=await write(
+    "cham_messages?id=eq."+editing.id+
+    "&sender_id=eq."+me.id,
+    "PATCH",
+    {body}
+   );
+
+  }else{
+
+   const payload={
     receiver_id:target,
     body
-   },
+   };
 
-   extraHeaders:{
-    Prefer:"return=minimal"
+   if(replying){
+    payload.reply_to=replying.id;
    }
 
-  });
+   rows=await write(
+    "cham_messages","POST",payload
+   );
+
+  }
+
+  if(!rows?.length){
+   throw new Error("پیام ثبت نشد.");
+  }
 
   if(version!==chatVersion)return;
+
+  mergeMessages(rows);
 
   if(input.value.trim()===body){
    input.value="";
   }
 
-  await loadMessages();
+  input.style.height="";
 
-  if(version===chatVersion){
+  clearContext();
 
+  renderMessages();
+
+  $("chatStatus").textContent="";
+
+  if(!editing){
    $("messages").scrollTop=
    $("messages").scrollHeight;
-
   }
 
  }catch(error){
 
   if(version===chatVersion){
-
-   $("chatStatus").textContent=
-   friendlyError(error);
-
+   $("chatStatus").textContent=friendly(error);
   }
 
  }finally{
@@ -1466,88 +2720,23 @@ async function sendMessage(){
 
 }
 
-/* LOGOUT */
+function goBack(){
 
-function logout(){
-
- const oldSession=session;
-
- authVersion++;
+ clearInterval(timer);
+ clearTimeout(holdingTimer);
 
  chatVersion++;
 
- clearInterval(chatTimer);
-
- session=null;
- me=null;
- peer=null;
- people=[];
-
- $("contacts").replaceChildren();
-
- $("messages").replaceChildren();
-
- $("search").value="";
- $("message").value="";
- $("password").value="";
- $("password2").value="";
- $("displayName").value="";
- $("username").value="";
-
- changeMode(false);
-
- show("auth");
-
- if(oldSession?.access_token){
-
-  request("/auth/v1/logout?scope=local",{
-   method:"POST",
-   token:oldSession.access_token
-  }).catch(()=>{});
-
- }
-
-}
-
-/* BUTTONS */
-
-$("loginTab").onclick=()=>{
- changeMode(false);
-};
-
-$("registerTab").onclick=()=>{
- changeMode(true);
-};
-
-$("submitAuth").onclick=authenticate;
-
-$("testServer").onclick=testServer;
-
-$("saveProfile").onclick=saveProfile;
-
-$("logout").onclick=logout;
-
-$("profileLogout").onclick=logout;
-
-$("refresh").onclick=()=>{
-
- loadContacts().catch(error=>{
-  notify(friendlyError(error));
- });
-
-};
-
-$("search").oninput=renderContacts;
-
-$("send").onclick=sendMessage;
-
-$("back").onclick=()=>{
-
- clearInterval(chatTimer);
-
- chatVersion++;
+ loading=false;
 
  peer=null;
+
+ messages=[];
+ reactions=[];
+
+ selected=null;
+
+ clearContext();
 
  $("messages").replaceChildren();
 
@@ -1555,9 +2744,119 @@ $("back").onclick=()=>{
 
  show("home");
 
-};
+ showInbox();
 
-$("togglePassword").onclick=()=>{
+}
+
+async function peerInfo(){
+
+ if(!peer)return;
+
+ const id=peer.id;
+
+ const rows=await db(
+  "cham_profiles?select=*"+
+  "&id=eq."+id+"&limit=1"
+ );
+
+ if(!rows?.length||peer?.id!==id)return;
+
+ const person=rows[0];
+
+ info(
+  person.display_name+
+  (person.is_verified?" ☑️":"")+
+  (person.is_founder?" 👑":""),
+  "@"+person.username+
+  "\n\n"+
+  (person.bio||"بدون بیوگرافی")+
+  (person.is_founder
+   ?"\n\nFounder of Champ":"")
+ );
+
+}
+
+function logout(){
+
+ const old=session;
+
+ authVersion++;
+ chatVersion++;
+ inboxVersion++;
+ searchVersion++;
+
+ clearInterval(timer);
+ clearInterval(inboxTimer);
+ clearTimeout(searchTimer);
+ clearTimeout(holdingTimer);
+
+ session=null;
+ me=null;
+ peer=null;
+ selected=null;
+
+ messages=[];
+ reactions=[];
+
+ drawer(false);
+
+ try{
+  sessionStorage.removeItem("champ_session_v3");
+ }catch{}
+
+ $("contacts").replaceChildren();
+ $("messages").replaceChildren();
+
+ $("message").value="";
+ $("password").value="";
+ $("password2").value="";
+ $("email").value="";
+ $("username").value="";
+ $("displayName").value="";
+
+ clearContext();
+
+ changeMode(false);
+
+ show("auth");
+
+ if(old?.access_token){
+
+  request("/auth/v1/logout?scope=local",{
+   method:"POST",
+   token:old.access_token
+  }).catch(()=>{});
+
+ }
+
+}
+
+function changeTheme(){
+
+ const light=document.body.classList.toggle("light");
+
+ try{
+
+  localStorage.setItem(
+   "champ_theme",
+   light?"light":"dark"
+  );
+
+ }catch{}
+
+ drawer(false);
+
+}
+
+$("loginTab").onclick=()=>changeMode(false);
+
+$("registerTab").onclick=()=>changeMode(true);
+
+$("submitAuth").onclick=authenticate;
+
+$("testServer").onclick=testServer;
+
+$("showPassword").onclick=()=>{
 
  const hidden=$("password").type==="password";
 
@@ -1565,92 +2864,275 @@ $("togglePassword").onclick=()=>{
 
  $("password2").type=hidden?"text":"password";
 
- $("togglePassword").textContent=hidden
-  ? "مخفی کردن رمز عبور"
-  : "نمایش رمز عبور";
+ $("showPassword").textContent=hidden
+  ?"مخفی کردن رمز عبور":"نمایش رمز عبور";
 
 };
 
-$("message").addEventListener(
- "keydown",event=>{
+$("saveProfile").onclick=createProfile;
 
-  if(event.key==="Enter" && !event.isComposing){
+$("menu").onclick=()=>drawer(true);
 
-   event.preventDefault();
+$("overlay").onclick=()=>drawer(false);
 
-   sendMessage();
+$("theme").onclick=changeTheme;
 
-  }
+$("profileLogout").onclick=logout;
+
+$("logout").onclick=logout;
+
+$("refresh").onclick=()=>{
+
+ if(peopleMode){
+  searchUsers().catch(report);
+ }else{
+  loadInbox().catch(report);
+ }
+
+};
+
+$("searchButton").onclick=showSearch;
+
+$("newChat").onclick=showSearch;
+
+$("peopleTab").onclick=showSearch;
+
+$("allTab").onclick=showInbox;
+
+$("search").oninput=()=>{
+
+ clearTimeout(searchTimer);
+
+ searchVersion++;
+
+ searchTimer=setTimeout(()=>{
+  searchUsers().catch(report);
+ },400);
+
+};
+
+$("saved").onclick=()=>{
+
+ drawer(false);
+
+ openChat(me);
+
+};
+
+$("findUser").onclick=()=>{
+
+ drawer(false);
+
+ showSearch();
+
+};
+
+$("editProfile").onclick=()=>{
+
+ drawer(false);
+
+ $("editName").value=me.display_name;
+
+ $("editBio").value=me.bio||"";
+
+ $("profileDialog").showModal();
+
+};
+
+$("closeProfile").onclick=()=>{
+ $("profileDialog").close();
+};
+
+$("updateProfile").onclick=updateProfile;
+
+$("about").onclick=()=>{
+
+ drawer(false);
+
+ info(
+  "Champ Messenger",
+  "Version 0.3.0 Aurora\n\n"+
+  "Created by Yasi 💙\n\n"+
+  "نزدیک‌تر از همیشه\n\n"+
+  "نسخه آزمایشی؛ بدون رمزنگاری سرتاسری.\n"+
+  "از ارسال اطلاعات محرمانه خودداری کنید."
+ );
+
+};
+
+$("closeInfo").onclick=()=>{
+ $("infoDialog").close();
+};
+
+$("back").onclick=goBack;
+
+$("peerInfo").onclick=()=>{
+ peerInfo().catch(report);
+};
+
+$("refreshChat").onclick=()=>{
+ syncMessages(true);
+};
+
+$("older").onclick=olderMessages;
+
+$("replyAction").onclick=startReply;
+
+$("editAction").onclick=startEdit;
+
+$("copyAction").onclick=copyMessage;
+
+$("deleteAction").onclick=()=>{
+ removeMessage().catch(report);
+};
+
+$("saveAction").onclick=()=>{
+ saveMessage().catch(report);
+};
+
+$("closeActions").onclick=()=>{
+ $("actions").close();
+};
+
+$("cancelContext").onclick=clearContext;
+
+$("send").onclick=sendMessage;
+
+$("message").addEventListener("input",()=>{
+
+ const input=$("message");
+
+ input.style.height="auto";
+
+ input.style.height=Math.min(
+  input.scrollHeight,130
+ )+"px";
+
+});
+
+$("message").addEventListener("keydown",event=>{
+
+ if(
+  event.key==="Enter"&&
+  !event.shiftKey&&
+  !event.isComposing
+ ){
+
+  event.preventDefault();
+
+  sendMessage();
 
  }
-);
 
-$("password").addEventListener(
- "keydown",event=>{
+});
 
-  if(event.key==="Enter" && !registerMode){
-   authenticate();
-  }
+$("password").addEventListener("keydown",event=>{
+
+ if(event.key==="Enter"&&!registerMode){
+  authenticate();
+ }
+
+});
+
+$("password2").addEventListener("keydown",event=>{
+
+ if(event.key==="Enter"&&registerMode){
+  authenticate();
+ }
+
+});
+
+document.addEventListener("visibilitychange",()=>{
+
+ if(document.hidden)return;
+
+ if(peer){
+
+  syncMessages(true);
+
+ }else if(me&&!peopleMode){
+
+  loadInbox().catch(()=>{});
 
  }
-);
 
-$("password2").addEventListener(
- "keydown",event=>{
+});
 
-  if(event.key==="Enter" && registerMode){
-   authenticate();
+async function initialize(){
+
+ try{
+
+  if(localStorage.getItem("champ_theme")==="light"){
+   document.body.classList.add("light");
   }
 
- }
-);
-
-/* START */
-
-function initialize(){
+ }catch{}
 
  const hash=new URLSearchParams(
   location.hash.slice(1)
  );
 
- const params=new URLSearchParams(
-  location.search
- );
-
- const hasConfirmation=
-  hash.has("access_token") ||
-  params.has("code");
-
- const confirmationError=
-  hash.get("error_description") ||
-  params.get("error_description");
+ const query=new URLSearchParams(location.search);
 
  if(
-  hasConfirmation ||
-  confirmationError ||
-  hash.has("refresh_token")
+  hash.has("access_token")||
+  hash.has("refresh_token")||
+  hash.has("error")||
+  query.has("code")
  ){
 
   history.replaceState(
-   null,
-   "",
-   location.pathname
+   null,"",location.pathname
   );
 
-  if(confirmationError){
+  $("authMessage").textContent=
+  hash.has("error")
+   ?"تأیید حساب ناموفق بود."
+   :"اگر ایمیل تأیید شده، وارد حساب شوید.";
 
-   messageBox(
-    "authMessage",
-    "تأیید ایمیل انجام نشد. لینک را دوباره بررسی کنید."
+ }
+
+ let stored=null;
+
+ try{
+
+  stored=JSON.parse(
+   sessionStorage.getItem("champ_session_v3")||
+   "null"
+  );
+
+ }catch{}
+
+ if(stored?.access_token&&stored?.user?.id){
+
+  try{
+
+   session=stored;
+
+   const token=await validToken();
+
+   const account=await request(
+    "/auth/v1/user",
+    {token}
    );
 
-  }else{
+   if(account.id!==session.user.id){
+    throw new Error("نشست معتبر نیست.");
+   }
 
-   messageBox(
-    "authMessage",
-    "به صفحه ورود برگشتید. اگر ایمیل تأیید شده، با رمز عبور وارد شوید.",
-    true
-   );
+   await openAccount();
+
+   return;
+
+  }catch(error){
+
+   session=null;
+
+   try{
+    sessionStorage.removeItem("champ_session_v3");
+   }catch{}
+
+   $("authMessage").textContent=friendly(error);
 
   }
 
@@ -1660,7 +3142,7 @@ function initialize(){
 
 }
 
-initialize();
+initialize().catch(report);
 
 </script>
 
