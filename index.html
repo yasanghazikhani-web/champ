@@ -199,6 +199,157 @@ footer input{
 </head>
 
 <body>
+ <div id="cham-debug" style="
+ position:fixed;
+ top:0;
+ left:0;
+ width:100%;
+ background:#18354a;
+ color:white;
+ padding:10px;
+ font-size:12px;
+ text-align:center;
+ direction:rtl;
+ z-index:99999;
+ pointer-events:none;
+ overflow-wrap:anywhere;
+">
+ در حال بررسی سیستم...
+</div>
+
+<script>
+(function(){
+
+ const panel = document.getElementById("cham-debug");
+
+ function status(text,color){
+   panel.textContent = text;
+   panel.style.background = color;
+ }
+
+ status("✅ جاوااسکریپت فعال است","#176344");
+
+ let failed = false;
+
+ window.addEventListener("error",function(event){
+
+   failed = true;
+
+   if(event.target && event.target.src){
+
+     status(
+       "❌ خطا در بارگذاری: " + event.target.src,
+       "#a52727"
+     );
+
+   }else{
+
+     status(
+       "❌ " + event.message +
+       " | خط: " + event.lineno,
+       "#a52727"
+     );
+
+   }
+
+ },true);
+
+ window.addEventListener(
+   "unhandledrejection",
+   function(event){
+
+     failed = true;
+
+     status(
+       "❌ " +
+       (event.reason?.message || "خطای ارتباط"),
+       "#a52727"
+     );
+
+   }
+ );
+
+ document.addEventListener("click",function(event){
+
+   const button = event.target.closest("button");
+
+   if(!button || failed) return;
+
+   if(typeof button.onclick !== "function"){
+
+     status(
+       "❌ کد دکمه اجرا نشده: " + button.id,
+       "#a52727"
+     );
+
+     return;
+   }
+
+   status(
+     "✅ دکمه دریافت شد: " + button.id,
+     "#176344"
+   );
+
+ },true);
+
+ setTimeout(function(){
+
+   if(failed) return;
+
+   try{
+
+     if(!window.supabase){
+
+       status(
+         "❌ کتابخانه Supabase بارگذاری نشده",
+         "#a52727"
+       );
+
+       return;
+
+     }
+
+     if(typeof chamDB === "undefined"){
+
+       status(
+         "❌ فایل config.js بارگذاری نشده",
+         "#a52727"
+       );
+
+       return;
+
+     }
+
+     if(typeof document.getElementById("login")?.onclick
+       !== "function"){
+
+       status(
+         "❌ کد اصلی دکمه‌ها اجرا نشده",
+         "#a52727"
+       );
+
+       return;
+
+     }
+
+     status(
+       "✅ کد برنامه و دکمه‌ها آماده‌اند",
+       "#176344"
+     );
+
+   }catch(error){
+
+     status(
+       "❌ " + error.message,
+       "#a52727"
+     );
+
+   }
+
+ },8000);
+
+})();
+</script>
 
 <section id="auth" class="center">
  <div class="logo">C</div>
