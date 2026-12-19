@@ -6,6 +6,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: champ-android-build
+  cancel-in-progress: false
+
+env:
+  APP_NAME: Champ
+  APP_ID: app.champ.messenger.beta
+  APP_VERSION: "0.6.0"
+  NODE_VERSION: "22"
+  JAVA_VERSION: "21"
+
 jobs:
 
   build-android:
@@ -14,78 +25,271 @@ jobs:
 
     runs-on: ubuntu-24.04
 
-    timeout-minutes: 35
+    timeout-minutes: 40
 
     steps:
 
+      # =====================================
+      # STEP 1 - DOWNLOAD PROJECT
+      # =====================================
+
       - name: Download Champ source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      # =====================================
+      # STEP 2 - NODE JS
+      # =====================================
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: ${{ env.NODE_VERSION }}
+
+      # =====================================
+      # STEP 3 - JAVA
+      # =====================================
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
-          java-version: '21'
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
 
-        - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
-      - name: Install Android platform
+      # =====================================
+      # STEP 4 - CHECK BUILD ENVIRONMENT
+      # =====================================
+
+      - name: Check build environment
+        shell: bash
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          set -euo pipefail
 
-      - name: Check Champ files
+          echo "================================="
+          echo "CHAMP MESSENGER ANDROID BUILDER"
+          echo "Created by Yasi"
+          echo "================================="
+
+          echo "Node.js version:"
+          node --version
+
+          echo "NPM version:"
+          npm --version
+
+          echo "Java version:"
+          java -version
+
+          echo "Python version:"
+          python3 --version
+
+          echo "Available disk space:"
+          df -h .
+
+      # =====================================
+      # STEP 5 - USE EXISTING ANDROID SDK
+      # =====================================
+
+      - name: Configure preinstalled Android SDK
+        shell: bash
         run: |
-          set -e
+          set -euo pipefail
 
-          test -s index.html
-          test -s live.js
-          test -s icon-512.png
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 
-          echo "Champ files found successfully"
+          echo "Android SDK directory:"
+          echo "$SDK_ROOT"
 
-      - name: Create Android workspace
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "::error::Android SDK was not found"
+            exit 1
+          fi
+
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          fi
+
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "::error::Android sdkmanager was not found"
+            exit 1
+          fi
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          echo "SDK manager version:"
+
+          "$SDKMANAGER" --version
+
+          echo "Android SDK configured successfully"
+
+      # =====================================
+      # STEP 6 - REQUIRED ANDROID PACKAGES
+      # =====================================
+
+      - name: Check Android platform and build tools
+        shell: bash
         run: |
-          set -e
+          set -euo pipefail
+
+          echo "Checking Android 35..."
+
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
+
+            echo "Installing Android platform 35"
+
+            "$SDKMANAGER" \
+              --sdk_root="$ANDROID_HOME" \
+              "platforms;android-35"
+
+          else
+
+            echo "Android 35 is already installed"
+
+          fi
+
+          if [ ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]; then
+
+            echo "Installing Android Build Tools"
+
+            "$SDKMANAGER" \
+              --sdk_root="$ANDROID_HOME" \
+              "build-tools;35.0.0"
+
+          else
+
+            echo "Build Tools 35.0.0 already installed"
+
+          fi
+
+          if [ ! -x "$ANDROID_HOME/platform-tools/adb" ]; then
+
+            "$SDKMANAGER" \
+              --sdk_root="$ANDROID_HOME" \
+              "platform-tools"
+
+          fi
+
+          echo "Available Android platforms:"
+
+          ls -la "$ANDROID_HOME/platforms"
+
+          echo "Available build tools:"
+
+          ls -la "$ANDROID_HOME/build-tools"
+
+          echo "Android environment is ready"
+
+      # =====================================
+      # STEP 7 - VERIFY CHAMP FILES
+      # =====================================
+
+      - name: Verify Champ source files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Checking repository files..."
+
+          ls -la
+
+          if [ ! -s "index.html" ]; then
+
+            echo "::error::index.html is missing or empty"
+
+            exit 1
+
+          fi
+
+          if [ ! -s "live.js" ]; then
+
+            echo "::error::live.js is missing or empty"
+
+            exit 1
+
+          fi
+
+          if [ ! -s "icon-512.png" ]; then
+
+            echo "::error::icon-512.png is missing or empty"
+
+            exit 1
+
+          fi
+
+          node --check live.js
+
+          echo "Champ source files verified"
+
+      # =====================================
+      # STEP 8 - CREATE WORKSPACE
+      # =====================================
+
+      - name: Create Champ Android workspace
+        shell: bash
+        run: |
+          set -euo pipefail
 
           mkdir -p champ-android/www
 
-          cp index.html champ-android/www/
-          cp live.js champ-android/www/
-          cp icon-512.png champ-android/www/
+          cp index.html champ-android/www/index.html
 
-          if [ -f icon-192.png ]; then
-            cp icon-192.png champ-android/www/
+          cp live.js champ-android/www/live.js
+
+          cp icon-512.png champ-android/www/icon-512.png
+
+          if [ -f "icon-192.png" ]; then
+
+            cp icon-192.png champ-android/www/icon-192.png
+
           fi
 
-          if [ -f icon-maskable.png ]; then
-            cp icon-maskable.png champ-android/www/
+          if [ -f "icon-maskable.png" ]; then
+
+            cp icon-maskable.png champ-android/www/icon-maskable.png
+
           fi
 
-          if [ -f config.js ]; then
-            cp config.js champ-android/www/
+          if [ -f "config.js" ]; then
+
+            cp config.js champ-android/www/config.js
+
           fi
 
-          if [ -f pwa.js ]; then
-            cp pwa.js champ-android/www/
-          fi
+          echo "Application files copied"
 
-      - name: Prepare Champ mobile interface
+          ls -la champ-android/www
+
+      # =====================================
+      # STEP 9 - PREPARE ANDROID INTERFACE
+      # =====================================
+
+      - name: Prepare Champ Android interface
+        shell: bash
         run: |
-          python3 <<'PYTHON'
+          set -euo pipefail
 
+          python3 <<'PYTHON'
           from pathlib import Path
+          import os
           import re
 
-          path = Path("champ-android/www/index.html")
+          folder = Path("champ-android/www")
 
-          html = path.read_text(encoding="utf-8")
+          index = folder / "index.html"
+
+          html = index.read_text(encoding="utf-8")
+
+          version = os.environ["APP_VERSION"]
+
+          # Remove the web manifest from the APK
 
           html = re.sub(
               r'<link\b[^>]*rel=["\']manifest["\'][^>]*>',
@@ -94,6 +298,8 @@ jobs:
               flags=re.I
           )
 
+          # Remove browser PWA installer
+
           html = re.sub(
               r'<script\b[^>]*src=["\'][^"\']*pwa\.js[^"\']*["\'][^>]*>\s*</script>',
               '',
@@ -101,25 +307,34 @@ jobs:
               flags=re.I
           )
 
-          html = html.replace(
-              "0.3.0",
-              "0.6.0"
-          )
+          # Update application version labels
 
-          html = html.replace(
+          for old in [
+              "0.3.0",
               "0.4.0",
-              "0.6.0"
-          )
+              "0.5.0"
+          ]:
+
+              html = html.replace(
+                  old,
+                  version
+              )
+
+          # Ensure live functionality exists
+
+          if "live.js" not in html:
+
+              html = html.replace(
+                  "</head>",
+                  '<script defer src="./live.js"></script>\n</head>'
+              )
 
           mobile = """
           <style>
+
           html,body{
             overscroll-behavior:none;
             -webkit-tap-highlight-color:transparent;
-          }
-
-          body{
-            padding-top:env(safe-area-inset-top);
           }
 
           .screen{
@@ -130,75 +345,235 @@ jobs:
           input,textarea{
             font-size:16px;
           }
+
+          footer{
+            padding-bottom:max(
+              10px,
+              env(safe-area-inset-bottom)
+            );
+          }
+
+          button{
+            -webkit-tap-highlight-color:transparent;
+          }
+
           </style>
 
           <script>
+
           (function(){
 
-            const notice = document.getElementById(
-              "retentionNotice"
-            );
+            function initializeAndroid(){
 
-            const chat = document.getElementById("chat");
+              const notice =
+                document.getElementById(
+                  "retentionNotice"
+                );
 
-            function updateRetention(){
+              const chat =
+                document.getElementById(
+                  "chat"
+                );
 
-              if(!notice || !chat || chat.hidden)return;
+              function updateRetention(){
 
-              if(
-                typeof me==="undefined" ||
-                typeof peer==="undefined" ||
-                !me || !peer
-              )return;
+                if(!notice || !chat || chat.hidden){
+                  return;
+                }
 
-              notice.textContent = me.id===peer.id
-                ? "پیام‌های ذخیره‌شده بدون حذف خودکار"
-                : "پیام‌های عادی پس از ۳۰ روز مشمول حذف هستند. بدون رمزنگاری سرتاسری.";
+                if(
+                  typeof me==="undefined" ||
+                  typeof peer==="undefined" ||
+                  !me ||
+                  !peer
+                ){
+                  return;
+                }
+
+                notice.textContent =
+                  me.id===peer.id
+                  ? "پیام‌های ذخیره‌شده بدون حذف خودکار"
+                  : "پیام‌های عادی پس از ۳۰ روز مشمول حذف هستند. بدون رمزنگاری سرتاسری.";
+
+              }
+
+              if(chat){
+
+                new MutationObserver(
+                  updateRetention
+                ).observe(chat,{
+                  attributes:true,
+                  attributeFilter:["hidden"]
+                });
+
+                updateRetention();
+
+              }
+
+              window.addEventListener(
+                "offline",
+                function(){
+
+                  if(typeof toast==="function"){
+                    toast("اتصال اینترنت قطع شده است.");
+                  }
+
+                }
+              );
+
+              window.addEventListener(
+                "online",
+                function(){
+
+                  if(typeof toast==="function"){
+                    toast("اتصال شبکه برقرار شد.");
+                  }
+
+                }
+              );
+
+              const capacitor =
+                window.Capacitor;
+
+              if(capacitor){
+
+                const app =
+                  capacitor.Plugins &&
+                  capacitor.Plugins.App;
+
+                if(app && app.addListener){
+
+                  Promise.resolve(
+
+                    app.addListener(
+                      "backButton",
+                      function(){
+
+                        const activeDialog =
+                          document.querySelector(
+                            "dialog[open]"
+                          );
+
+                        if(activeDialog){
+
+                          activeDialog.close();
+
+                          return;
+
+                        }
+
+                        const drawerElement =
+                          document.getElementById(
+                            "drawer"
+                          );
+
+                        if(
+                          drawerElement &&
+                          !drawerElement.hidden
+                        ){
+
+                          drawerElement.hidden=true;
+
+                          const overlay =
+                            document.getElementById(
+                              "overlay"
+                            );
+
+                          if(overlay){
+                            overlay.hidden=true;
+                          }
+
+                          return;
+
+                        }
+
+                        const chatScreen =
+                          document.getElementById(
+                            "chat"
+                          );
+
+                        if(
+                          chatScreen &&
+                          !chatScreen.hidden &&
+                          typeof goBack==="function"
+                        ){
+
+                          goBack();
+
+                          return;
+
+                        }
+
+                        if(
+                          typeof peopleMode!=="undefined" &&
+                          peopleMode &&
+                          typeof showInbox==="function"
+                        ){
+
+                          showInbox();
+
+                          return;
+
+                        }
+
+                        if(app.minimizeApp){
+
+                          app.minimizeApp();
+
+                        }
+
+                      }
+                    )
+
+                  ).catch(function(error){
+
+                    console.warn(
+                      "Android back button:",
+                      error
+                    );
+
+                  });
+
+                }
+
+              }
 
             }
 
-            if(chat){
+            if(document.readyState==="loading"){
 
-              new MutationObserver(
-                updateRetention
-              ).observe(chat,{
-                attributes:true,
-                attributeFilter:["hidden"]
-              });
+              document.addEventListener(
+                "DOMContentLoaded",
+                initializeAndroid
+              );
+
+            }else{
+
+              initializeAndroid();
 
             }
-
-            window.addEventListener("offline",()=>{
-
-              if(typeof toast==="function"){
-                toast("اتصال اینترنت قطع شده است.");
-              }
-
-            });
-
-            window.addEventListener("online",()=>{
-
-              if(typeof toast==="function"){
-                toast("اتصال شبکه برقرار شد.");
-              }
-
-            });
 
           })();
+
           </script>
           """
+
+          if "</body>" not in html:
+              raise RuntimeError(
+                  "Missing closing body tag"
+              )
 
           html = html.replace(
               "</body>",
               mobile + "\n</body>"
           )
 
-          path.write_text(
+          index.write_text(
               html,
               encoding="utf-8"
           )
 
-          live_path = Path("champ-android/www/live.js")
+          live_path = folder / "live.js"
 
           live = live_path.read_text(
               encoding="utf-8"
@@ -206,7 +581,7 @@ jobs:
 
           live = live.replace(
               "0.5.0",
-              "0.6.0"
+              version
           )
 
           live_path.write_text(
@@ -214,26 +589,42 @@ jobs:
               encoding="utf-8"
           )
 
-          print("Android interface prepared")
+          print("Champ Android interface prepared")
 
           PYTHON
 
-      - name: Install Capacitor
+      # =====================================
+      # STEP 10 - INSTALL CAPACITOR
+      # =====================================
+
+      - name: Install Capacitor Android
         working-directory: champ-android
+        shell: bash
         run: |
-          set -e
+          set -euo pipefail
 
           npm init -y
 
-          npm install \
+          npm install --no-audit --no-fund \
             @capacitor/core@7 \
             @capacitor/android@7 \
             @capacitor/cli@7 \
             @capacitor/app@7
 
-      - name: Configure Champ application
+          npx cap --version
+
+          echo "Capacitor installed successfully"
+
+      # =====================================
+      # STEP 11 - CAPACITOR CONFIGURATION
+      # =====================================
+
+      - name: Configure Champ Android project
         working-directory: champ-android
+        shell: bash
         run: |
+          set -euo pipefail
+
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "app.champ.messenger.beta",
@@ -245,47 +636,96 @@ jobs:
             },
             "android": {
               "allowMixedContent": false,
-              "backgroundColor": "#0E1621"
+              "backgroundColor": "#0E1621",
+              "webContentsDebuggingEnabled": false
             }
           }
           JSON
 
-      - name: Add Android platform
+          cat capacitor.config.json
+
+          echo "Capacitor configuration created"
+
+      # =====================================
+      # STEP 12 - GENERATE ANDROID PROJECT
+      # =====================================
+
+      - name: Generate Android project
         working-directory: champ-android
+        shell: bash
         run: |
-          set -e
+          set -euo pipefail
 
           npx cap add android
 
           npx cap sync android
 
-      - name: Configure Android version
-        working-directory: champ-android
-        run: |
-          python3 <<'PYTHON'
+          test -f android/gradlew
 
+          test -f android/app/build.gradle
+
+          printf 'sdk.dir=%s\n' \
+            "$ANDROID_HOME" \
+            > android/local.properties
+
+          chmod +x android/gradlew
+
+          echo "Android project generated"
+
+      # =====================================
+      # STEP 13 - APP VERSION AND SDK
+      # =====================================
+
+      - name: Configure Android application version
+        working-directory: champ-android
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 <<'PYTHON'
           from pathlib import Path
+          import os
           import re
 
-          gradle = Path("android/app/build.gradle")
+          version = os.environ["APP_VERSION"]
+
+          build_number = int(
+              os.environ["GITHUB_RUN_NUMBER"]
+          ) + 600
+
+          gradle = Path(
+              "android/app/build.gradle"
+          )
 
           data = gradle.read_text()
 
-          data = re.sub(
+          data, count = re.subn(
               r'versionCode\s+\d+',
-              'versionCode 6',
+              f'versionCode {build_number}',
               data
           )
 
-          data = re.sub(
+          if not count:
+              raise RuntimeError(
+                  "Unable to set versionCode"
+              )
+
+          data, count = re.subn(
               r'versionName\s+["\'][^"\']+["\']',
-              'versionName "0.6.0"',
+              f'versionName "{version}"',
               data
           )
+
+          if not count:
+              raise RuntimeError(
+                  "Unable to set versionName"
+              )
 
           gradle.write_text(data)
 
-          variables = Path("android/variables.gradle")
+          variables = Path(
+              "android/variables.gradle"
+          )
 
           if variables.exists():
 
@@ -297,17 +737,43 @@ jobs:
                   data
               )
 
+              data = re.sub(
+                  r'compileSdkVersion\s*=\s*\d+',
+                  'compileSdkVersion = 35',
+                  data
+              )
+
+              data = re.sub(
+                  r'targetSdkVersion\s*=\s*\d+',
+                  'targetSdkVersion = 35',
+                  data
+              )
+
               variables.write_text(data)
 
-          print("Application version configured")
+          print(
+              "Champ version:",
+              version
+          )
+
+          print(
+              "Android build number:",
+              build_number
+          )
 
           PYTHON
 
+      # =====================================
+      # STEP 14 - ANDROID SECURITY
+      # =====================================
+
       - name: Configure Android security
         working-directory: champ-android
+        shell: bash
         run: |
-          python3 <<'PYTHON'
+          set -euo pipefail
 
+          python3 <<'PYTHON'
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
@@ -332,7 +798,7 @@ jobs:
 
           if app is None:
               raise RuntimeError(
-                  "Android application missing"
+                  "Android application tag missing"
               )
 
           app.set(
@@ -345,24 +811,37 @@ jobs:
               "false"
           )
 
+          app.set(
+              "{"+namespace+"}supportsRtl",
+              "true"
+          )
+
           permissions = [
+
               item.get(
                   "{"+namespace+"}name"
               )
+
               for item in root.findall(
                   "uses-permission"
               )
+
           ]
 
           if "android.permission.INTERNET" not in permissions:
 
-              ET.SubElement(
-                  root,
-                  "uses-permission",
-                  {
-                      "{"+namespace+"}name":
-                      "android.permission.INTERNET"
-                  }
+              permission = ET.Element(
+                  "uses-permission"
+              )
+
+              permission.set(
+                  "{"+namespace+"}name",
+                  "android.permission.INTERNET"
+              )
+
+              root.insert(
+                  0,
+                  permission
               )
 
           tree.write(
@@ -375,20 +854,36 @@ jobs:
 
           PYTHON
 
-      - name: Install image processing tools
+      # =====================================
+      # STEP 15 - INSTALL IMAGE TOOLS
+      # =====================================
+
+      - name: Install icon processing tools
+        shell: bash
         run: |
+          set -euo pipefail
+
           python3 -m venv "$RUNNER_TEMP/champ-venv"
 
-          "$RUNNER_TEMP/champ-venv/bin/pip" install Pillow
+          "$RUNNER_TEMP/champ-venv/bin/python" \
+            -m pip install Pillow
 
-      - name: Generate Champ Android icons
+          echo "Image tools ready"
+
+      # =====================================
+      # STEP 16 - GENERATE CHAMP ICONS
+      # =====================================
+
+      - name: Generate Champ launcher icons
+        shell: bash
         run: |
-          "$RUNNER_TEMP/champ-venv/bin/python" <<'PYTHON'
+          set -euo pipefail
 
+          "$RUNNER_TEMP/champ-venv/bin/python" <<'PYTHON'
           from pathlib import Path
           from PIL import Image
 
-          source = Image.open(
+          icon = Image.open(
               "icon-512.png"
           ).convert("RGBA")
 
@@ -406,7 +901,9 @@ jobs:
 
           for density, size in sizes.items():
 
-              folder = root / ("mipmap-"+density)
+              folder = root / (
+                  "mipmap-" + density
+              )
 
               folder.mkdir(
                   parents=True,
@@ -418,40 +915,46 @@ jobs:
                   "ic_launcher_round"
               ]:
 
-                  for old in folder.glob(name+".*"):
+                  for old in folder.glob(
+                      name + ".*"
+                  ):
+
                       old.unlink()
 
-                  image = source.resize(
-                      (size,size),
+                  image = icon.resize(
+                      (size, size),
                       Image.Resampling.LANCZOS
                   )
 
                   image.save(
-                      folder / (name+".png")
+                      folder / (name + ".png")
                   )
 
               foreground_size = round(
-                  size*108/48
+                  size * 108 / 48
               )
 
               foreground = Image.new(
                   "RGBA",
-                  (foreground_size,foreground_size),
+                  (
+                      foreground_size,
+                      foreground_size
+                  ),
                   (0,0,0,0)
               )
 
               logo_size = round(
-                  foreground_size*.64
+                  foreground_size * 0.64
               )
 
-              logo = source.resize(
-                  (logo_size,logo_size),
+              logo = icon.resize(
+                  (logo_size, logo_size),
                   Image.Resampling.LANCZOS
               )
 
               offset = (
-                  foreground_size-logo_size
-              )//2
+                  foreground_size - logo_size
+              ) // 2
 
               foreground.alpha_composite(
                   logo,
@@ -461,13 +964,17 @@ jobs:
               for old in folder.glob(
                   "ic_launcher_foreground.*"
               ):
+
                   old.unlink()
 
               foreground.save(
-                  folder / "ic_launcher_foreground.png"
+                  folder /
+                  "ic_launcher_foreground.png"
               )
 
-          for folder in root.glob("mipmap-anydpi*"):
+          for folder in root.glob(
+              "mipmap-anydpi*"
+          ):
 
               for name in [
                   "ic_launcher.xml",
@@ -483,34 +990,194 @@ jobs:
 
           PYTHON
 
-      - name: Build Android APK
-        working-directory: champ-android/android
+      # =====================================
+      # STEP 17 - GENERATE SPLASH SCREEN
+      # =====================================
+
+      - name: Generate Champ splash images
+        shell: bash
         run: |
-          set -e
+          set -euo pipefail
+
+          "$RUNNER_TEMP/champ-venv/bin/python" <<'PYTHON'
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path(
+              "champ-android/android/app/src/main/res"
+          )
+
+          logo = Image.open(
+              "icon-512.png"
+          ).convert("RGBA")
+
+          for file in root.glob(
+              "drawable*/splash.png"
+          ):
+
+              with Image.open(file) as original:
+
+                  width,height = original.size
+
+              background = Image.new(
+                  "RGBA",
+                  (width,height),
+                  (14,22,33,255)
+              )
+
+              size = max(
+                  1,
+                  round(min(width,height)*0.24)
+              )
+
+              icon = logo.resize(
+                  (size,size),
+                  Image.Resampling.LANCZOS
+              )
+
+              x = (width-size)//2
+
+              y = (height-size)//2
+
+              background.alpha_composite(
+                  icon,
+                  (x,y)
+              )
+
+              background.save(file)
+
+          print("Champ splash images generated")
+
+          PYTHON
+
+      # =====================================
+      # STEP 18 - BUILD APK
+      # =====================================
+
+      - name: Build Champ APK
+        working-directory: champ-android/android
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Starting Android APK build..."
 
           chmod +x gradlew
 
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug \
+            --no-daemon \
+            --stacktrace \
+            --console=plain
 
-      - name: Prepare APK download
+          echo "Android build completed"
+
+      # =====================================
+      # STEP 19 - VERIFY APK
+      # =====================================
+
+      - name: Verify generated APK
+        shell: bash
         run: |
-          set -e
+          set -euo pipefail
+
+          APK="champ-android/android/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -s "$APK" ]; then
+
+            echo "::error::APK file was not generated"
+
+            exit 1
+
+          fi
+
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+
+          "$APKSIGNER" verify \
+            --verbose \
+            --print-certs \
+            "$APK"
+
+          echo "APK signature verified"
+
+          ls -lh "$APK"
+
+      # =====================================
+      # STEP 20 - PREPARE DOWNLOAD
+      # =====================================
+
+      - name: Prepare Champ download files
+        shell: bash
+        run: |
+          set -euo pipefail
 
           mkdir -p release
 
           cp \
             champ-android/android/app/build/outputs/apk/debug/app-debug.apk \
-            release/Champ-v0.6.0.apk
+            "release/Champ-v${APP_VERSION}.apk"
 
-          sha256sum release/Champ-v0.6.0.apk \
-            > release/SHA256.txt
+          cd release
 
-          ls -lh release/
+          sha256sum \
+            "Champ-v${APP_VERSION}.apk" \
+            > SHA256.txt
 
-      - name: Upload Champ APK
+          echo "Champ Messenger" > VERSION.txt
+
+          echo "Version: ${APP_VERSION}" >> VERSION.txt
+
+          echo "Created by Yasi" >> VERSION.txt
+
+          echo "Android Beta Edition" >> VERSION.txt
+
+          echo "Build: ${GITHUB_RUN_NUMBER}" >> VERSION.txt
+
+          echo "Package: ${APP_ID}" >> VERSION.txt
+
+          echo "Debug build for testing" >> VERSION.txt
+
+          ls -lh
+
+      # =====================================
+      # STEP 21 - UPLOAD APK
+      # =====================================
+
+      - name: Upload Champ Android APK
         uses: actions/upload-artifact@v4
         with:
           name: Champ-Android-v0.6.0
           path: release/
           retention-days: 14
           if-no-files-found: error
+          compression-level: 0
+
+      # =====================================
+      # STEP 22 - BUILD SUMMARY
+      # =====================================
+
+      - name: Champ build completed
+        shell: bash
+        run: |
+          echo "## Champ Messenger Android" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Build completed successfully." >> "$GITHUB_STEP_SUMMARY"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- App: Champ" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Version: ${APP_VERSION}" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Creator: Yasi" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Package: ${APP_ID}" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Type: Debug APK" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "- Minimum Android: 8.0" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Download the APK from Artifacts." >> "$GITHUB_STEP_SUMMARY"
